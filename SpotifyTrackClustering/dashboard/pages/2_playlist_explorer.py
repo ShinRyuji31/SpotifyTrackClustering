@@ -16,6 +16,7 @@ from utils.data_loader import (
     format_duration, get_tracks_with_labels, load_cluster_profile,
     load_interpretasi, load_dataset_scaled,
 )
+from utils.navigation import render_sidebar_navigation
 from utils.playlist_export import playlist_export_csv_bytes, playlist_export_filename
 
 st.set_page_config(
@@ -23,6 +24,7 @@ st.set_page_config(
     page_icon="🎧",
     layout="wide",
 )
+render_sidebar_navigation()
 
 # CSS injection
 st.markdown("""

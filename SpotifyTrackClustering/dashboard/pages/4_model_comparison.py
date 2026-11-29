@@ -18,6 +18,7 @@ from utils.data_loader import (
     get_best_algo_metrics, load_comparison_per_k, load_comparison_ranking,
     load_dbscan_summary, load_evaluation,
 )
+from utils.navigation import render_sidebar_navigation
 from utils.visualizations import (
     _apply_dark_theme, CLUSTER_COLORS,
     plot_metrics_line, plot_ranking_bar,
@@ -28,6 +29,7 @@ st.set_page_config(
     page_icon="⚡",
     layout="wide",
 )
+render_sidebar_navigation()
 
 st.markdown("""
 <style>

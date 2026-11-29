@@ -16,6 +16,7 @@ from utils.data_loader import (
     get_pca_coords, get_tracks_with_labels, load_cluster_profile,
     load_labels,
 )
+from utils.navigation import render_sidebar_navigation
 from utils.visualizations import (
     plot_cluster_sizes, plot_feature_bars, plot_heatmap, plot_pca_scatter,
     plot_radar,
@@ -26,6 +27,7 @@ st.set_page_config(
     page_icon="📈",
     layout="wide",
 )
+render_sidebar_navigation()
 
 st.markdown("""
 <style>

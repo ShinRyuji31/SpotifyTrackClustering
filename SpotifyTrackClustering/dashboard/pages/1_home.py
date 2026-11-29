@@ -15,6 +15,7 @@ from utils.data_loader import (
     get_best_algo_metrics, load_cluster_profile, load_dataset_bersih,
     load_interpretasi,
 )
+from utils.navigation import render_sidebar_navigation
 from utils.visualizations import plot_cluster_sizes
 
 st.set_page_config(
@@ -22,6 +23,7 @@ st.set_page_config(
     page_icon="📊",
     layout="wide",
 )
+render_sidebar_navigation()
 
 # Re-inject CSS (pages need their own injection)
 st.markdown("""

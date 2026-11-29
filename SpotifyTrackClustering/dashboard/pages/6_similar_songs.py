@@ -19,12 +19,14 @@ from utils.similar_songs import (
     display_track_value,
     load_similarity_index,
 )
+from utils.navigation import render_sidebar_navigation
 
 st.set_page_config(
     page_title="Similar Songs — Music Clusters",
     page_icon="🎵",
     layout="wide",
 )
+render_sidebar_navigation()
 
 st.markdown("""
 <style>

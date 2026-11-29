@@ -23,12 +23,14 @@ from utils.cluster_prediction import (
     predict_cluster,
     validate_prediction_input,
 )
+from utils.navigation import render_sidebar_navigation
 
 st.set_page_config(
     page_title="Cluster Prediction — Music Clusters",
     page_icon="🎯",
     layout="wide",
 )
+render_sidebar_navigation()
 
 st.markdown("""
 <style>
