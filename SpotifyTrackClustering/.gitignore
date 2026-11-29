@@ -1,0 +1,71 @@
+# ---- large dataset files (do not commit, too big for GitHub) ----
+data/spotify-tracks-dataset.csv
+data/dataset_bersih_20.csv
+data/dataset_final_model.csv
+data/dataset_fitur_10.csv
+data/distribusi_setelah_transformasi.png
+data/gmm_probabilitas.csv
+data/pipeline_transformasi_scaling.joblib
+data/gmm_model_terbaik.joblib
+data/algoritma_terbaik_label.csv
+
+# ---- Files needed for GitHub deployment (do NOT ignore these) ----
+# data/dataset_final_10ribu.csv    (~2.1 MB)  — scaled features for PCA
+# data/dataset_meta_10ribu.csv     (~1.6 MB)  — track metadata for playlists
+# data/kmeans_label.csv            (~245 KB)
+# data/gmm_label.csv               (~245 KB)
+# data/hierarchical_label.csv      (~245 KB)
+# data/dbscan_label.csv            (~247 KB)
+# data/*_evaluasi.csv              (tiny)
+# data/*_profil_klaster.csv        (tiny)
+# data/perbandingan_*.csv          (tiny)
+# data/interpretasi_klaster.csv    (tiny)
+# data/interpretasi_daftar_lagu.csv (~2 MB)
+# data/lagu_per_klaster/           (small CSVs)
+
+# ---- intermediate model files in Model/ directory ----
+Model/dataset_final_10ribu.csv
+Model/dataset_bersih_20.csv
+Model/dataset_bersih_20.csv
+Model/hasil_gmm/
+Model/hasil_dbscan/
+
+# ---- Analysis staging files ----
+Analysis/dataset_final_10ribu.csv
+Analysis/dataset_bersih_20.csv
+Analysis/algoritma_terbaik_label.csv
+Analysis/algoritma_terbaik_profil.csv
+Analysis/*_evaluasi.csv
+Analysis/*_label.csv
+Analysis/hasil/
+Analysis/hasil_interpretasi/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.pyo
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+
+# ---- Virtual environments ----
+.venv/
+venv/
+env/
+.env
+
+# ---- OS files ----
+.DS_Store
+Thumbs.db
+
+# ---- IDE ----
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ---- Streamlit cache ----
+.streamlit/secrets.toml
