@@ -148,7 +148,7 @@ for i, algo in enumerate(ALGORITHMS):
     border = f"2px solid {color}" if is_best else "1px solid #282828"
 
     with cols[i]:
-        rank_badge = ""
+        rank_badge = '<span aria-hidden="true"></span>'
         if rank:
             rank_badge = f'<span style="background:{color};color:#000;padding:2px 10px;border-radius:500px;font-size:10px;font-weight:700;">#{rank}</span>'
 
