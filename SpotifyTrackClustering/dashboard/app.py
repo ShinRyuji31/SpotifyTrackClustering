@@ -325,6 +325,7 @@ with st.sidebar:
     st.page_link("pages/2_playlist_explorer.py", label="🎧  Playlist Explorer", icon=None)
     st.page_link("pages/3_cluster_analytics.py", label="📈  Cluster Analytics", icon=None)
     st.page_link("pages/4_model_comparison.py", label="⚡  Model Comparison", icon=None)
+    st.page_link("pages/5_cluster_prediction.py", label="🎯  Cluster Prediction", icon=None)
 
     st.markdown("""<hr style="border-color: #282828; margin: 20px 0;">""", unsafe_allow_html=True)
 

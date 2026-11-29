@@ -157,9 +157,11 @@ Repository root/
     │   │   ├── 1_home.py
     │   │   ├── 2_playlist_explorer.py
     │   │   ├── 3_cluster_analytics.py
-    │   │   └── 4_model_comparison.py
+    │   │   ├── 4_model_comparison.py
+    │   │   └── 5_cluster_prediction.py
     │   └── utils/
     │       ├── data_loader.py
+    │       ├── cluster_prediction.py
     │       └── visualizations.py
     ├── DataPreprocess/     # Script preprocessing
     ├── Model/              # Script clustering
@@ -177,6 +179,7 @@ Repository root/
 | **Playlist Explorer** | Koleksi playlist per algoritma, tracklist interaktif |
 | **Cluster Analytics** | PCA 2D scatter, radar chart, heatmap fitur, distribusi ukuran |
 | **Model Comparison** | Peringkat algoritma, metrik per K, bar chart perbandingan |
+| **Cluster Prediction** | Prediksi cluster K-Means dari fitur audio mentah dan koleksi sementara |
 
 ---
 
