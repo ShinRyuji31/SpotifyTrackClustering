@@ -36,6 +36,9 @@ cd SpotifyTrackClustering
 
 # Install dependensi
 pip install -r requirements.txt
+
+# Enter the project directory (the app and data are nested here)
+cd SpotifyTrackClustering
 ```
 
 ### 3. Jalankan Pipeline Data (satu kali)
@@ -119,6 +122,8 @@ git push -u origin main
 
 2. **Pastikan file `data/` tersedia di repo**
 
+Semua file data berikut berada di `SpotifyTrackClustering/data/` dalam repository:
+
 File yang **harus** ada di GitHub agar dashboard berjalan:
 - `data/dataset_final_10ribu.csv` (~1.1 MB)
 - `data/dataset_bersih_20.csv` (~12 MB)
@@ -133,7 +138,7 @@ File yang **harus** ada di GitHub agar dashboard berjalan:
 - Buka https://share.streamlit.io
 - Klik **"New app"**
 - Pilih repo GitHub Anda
-- Set **Main file path**: `dashboard/app.py`
+- Set **Main file path**: `SpotifyTrackClustering/dashboard/app.py`
 - Klik **Deploy**
 
 ---
@@ -141,23 +146,25 @@ File yang **harus** ada di GitHub agar dashboard berjalan:
 ## 📁 Struktur Proyek
 
 ```
-SpotifyTrackClustering/
-├── dashboard/              # Streamlit dashboard
-│   ├── app.py             # Entry point
-│   ├── pages/
-│   │   ├── 1_home.py      # Overview & statistik
-│   │   ├── 2_playlist_explorer.py  # Jelajahi playlist per klaster
-│   │   ├── 3_cluster_analytics.py  # PCA, radar, heatmap
-│   │   └── 4_model_comparison.py   # Perbandingan algoritma
-│   └── utils/
-│       ├── data_loader.py  # Cached data loading
-│       └── visualizations.py  # Plotly chart helpers
-├── DataPreprocess/         # Script preprocessing
-├── Model/                  # Script clustering
-├── Analysis/               # Script perbandingan & interpretasi
-├── data/                   # Data dan output (dihasilkan oleh pipeline)
-├── .streamlit/config.toml  # Konfigurasi tema Streamlit
-└── requirements.txt
+Repository root/
+├── requirements.txt        # Dependencies for Streamlit Community Cloud
+└── SpotifyTrackClustering/
+    ├── dashboard/
+    │   ├── app.py          # Entry point
+    │   ├── .streamlit/
+    │   │   └── config.toml # Dashboard theme and Streamlit settings
+    │   ├── pages/
+    │   │   ├── 1_home.py
+    │   │   ├── 2_playlist_explorer.py
+    │   │   ├── 3_cluster_analytics.py
+    │   │   └── 4_model_comparison.py
+    │   └── utils/
+    │       ├── data_loader.py
+    │       └── visualizations.py
+    ├── DataPreprocess/     # Script preprocessing
+    ├── Model/              # Script clustering
+    ├── Analysis/           # Script perbandingan & interpretasi
+    └── data/               # Data dan output (dihasilkan oleh pipeline)
 ```
 
 ---
