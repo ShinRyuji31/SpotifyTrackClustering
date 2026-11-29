@@ -89,8 +89,8 @@ def plot_pca_scatter(
             hovertemplate=f"<b>{name}</b><br>PC1: %{{x:.3f}}<br>PC2: %{{y:.3f}}<extra></extra>",
         ))
 
-    xlab = f"PC1 ({explained_variance[0]:.1f}% variansi)" if explained_variance else "PC1"
-    ylab = f"PC2 ({explained_variance[1]:.1f}% variansi)" if explained_variance else "PC2"
+    xlab = f"PC1 ({explained_variance[0]:.1f}% variansi)" if explained_variance is not None else "PC1"
+    ylab = f"PC2 ({explained_variance[1]:.1f}% variansi)" if explained_variance is not None else "PC2"
 
     fig.update_layout(
         title=dict(text=f"Proyeksi PCA 2D — {algo_name}", font=dict(size=18, color="#1DB954")),
@@ -166,7 +166,7 @@ def plot_radar(
             fill="toself",
             name=f"Klaster {cluster_id}",
             line=dict(color=color, width=2),
-            fillcolor=color.replace("#", "rgba(") + ",0.15)" if color.startswith("#") else color,
+            fillcolor=f"{color}26" if color.startswith("#") else color,
             opacity=0.85,
         ))
 
@@ -385,9 +385,8 @@ def plot_heatmap(profile_df: pd.DataFrame, algo_name: str, features: list[str]) 
         zmid=0,
         hovertemplate="<b>%{y} — %{x}</b><br>Nilai: %{z:.4f}<extra></extra>",
         colorbar=dict(
-            title="Z-score",
+            title=dict(text="Z-score", font=dict(color="#FFFFFF")),
             tickfont=dict(color="#FFFFFF"),
-            titlefont=dict(color="#FFFFFF"),
         ),
     ))
     fig.update_layout(
