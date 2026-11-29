@@ -145,6 +145,41 @@ def validate_prediction_input(
     return errors
 
 
+def transform_raw_features(
+    raw_frame: pd.DataFrame,
+    model: KMeans,
+    pipeline: Pipeline,
+) -> pd.DataFrame:
+    """Transform raw feature rows once and restore the fitted model's feature order."""
+    if not raw_frame.columns.is_unique:
+        raise ValueError("Raw feature columns must be unique")
+    missing_features = [name for name in FEATURES if name not in raw_frame.columns]
+    if missing_features:
+        raise ValueError(f"Missing raw audio features: {', '.join(missing_features)}")
+
+    model_features = list(model.feature_names_in_)
+    if model_features != list(FEATURES):
+        raise ValueError("K-Means model feature order does not match the prediction features")
+    pipeline_features = list(getattr(pipeline, "feature_names_in_", ()))
+    if pipeline_features != list(FEATURES):
+        raise ValueError("Preprocessing pipeline feature order does not match K-Means")
+
+    raw_ordered = raw_frame.loc[:, model_features]
+    transformed = pipeline.transform(raw_ordered)
+    if isinstance(transformed, pd.DataFrame):
+        output_features = list(transformed.columns)
+    else:
+        output_features = list(pipeline.get_feature_names_out())
+        transformed = pd.DataFrame(
+            transformed,
+            index=raw_ordered.index,
+            columns=output_features,
+        )
+    if len(output_features) != len(FEATURES) or set(output_features) != set(FEATURES):
+        raise ValueError("Preprocessing output features do not match K-Means training")
+    return transformed.loc[:, model_features]
+
+
 def predict_cluster(
     features: dict[str, float],
     model: KMeans,
@@ -155,18 +190,7 @@ def predict_cluster(
         [{name: features[name] for name in FEATURES}],
         columns=FEATURES,
     )
-    transformed = pipeline.transform(raw_frame)
-    if isinstance(transformed, pd.DataFrame):
-        output_features = list(transformed.columns)
-    else:
-        output_features = list(pipeline.get_feature_names_out())
-        transformed = pd.DataFrame(transformed, columns=output_features)
-    if len(output_features) != len(FEATURES) or set(output_features) != set(FEATURES):
-        raise ValueError("Preprocessing output features do not match K-Means training")
-    model_features = list(model.feature_names_in_)
-    if model_features != list(FEATURES):
-        raise ValueError("K-Means model feature order does not match the prediction features")
-    transformed = transformed.loc[:, model_features]
+    transformed = transform_raw_features(raw_frame, model, pipeline)
 
     model_label = int(model.predict(transformed)[0])
     label_map = getattr(model, "cluster_label_map_", None)

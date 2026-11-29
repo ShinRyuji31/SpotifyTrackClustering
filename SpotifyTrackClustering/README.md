@@ -180,6 +180,9 @@ Repository root/
 | **Cluster Analytics** | PCA 2D scatter, radar chart, heatmap fitur, distribusi ukuran |
 | **Model Comparison** | Peringkat algoritma, metrik per K, bar chart perbandingan |
 | **Cluster Prediction** | Prediksi cluster K-Means dari fitur audio mentah dan koleksi sementara |
+| **Similar Songs** | Rekomendasi content-based dari lagu di dataset menggunakan jarak Euclidean pada 10 fitur audio |
+
+Similar Songs memilih lagu yang sudah ada di dataset dan membandingkan fitur audio mentahnya setelah ditransformasikan dengan fitted preprocessing pipeline K-Means. Rekomendasi diurutkan berdasarkan Euclidean Distance pada ruang fitur tersebut; model dan pipeline yang sudah dilatih digunakan tanpa fitting ulang.
 
 ---
 
