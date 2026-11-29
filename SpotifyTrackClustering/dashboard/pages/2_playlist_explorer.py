@@ -203,7 +203,7 @@ for tab_idx, (tab, algo) in enumerate(zip(tabs, ALGORITHMS)):
                     valence_avg = cluster_tracks["valence"].mean() if "valence" in cluster_tracks.columns else None
                     dance_avg = cluster_tracks["danceability"].mean() if "danceability" in cluster_tracks.columns else None
 
-                border_color = "#555" if is_noise else color
+                border_color = "#555555" if is_noise else color
                 card_color = "#1A1A1A" if is_noise else "#1E1E1E"
 
                 bpm_str = f"{bpm_avg:.0f}" if bpm_avg is not None else "—"
@@ -211,9 +211,16 @@ for tab_idx, (tab, algo) in enumerate(zip(tabs, ALGORITHMS)):
                 valence_str = f"{valence_avg:.0%}" if valence_avg is not None else "—"
                 dance_str = f"{dance_avg:.0%}" if dance_avg is not None else "—"
                 badge_label = f"Noise (-1)" if is_noise else f"Klaster {cluster_id}"
+                description_html = (
+                    "<div style='font-size:11px;color:#888;margin-bottom:10px;line-height:1.5;'>"
+                    + ciri[:80]
+                    + ("..." if len(ciri) > 80 else "")
+                    + "</div>"
+                    if ciri else ""
+                )
 
                 with card_cols[col_idx]:
-                    st.markdown(f"""
+                    card_html = f"""
                     <div style="background:{card_color};border:1px solid {border_color}44;
                                 border-top:3px solid {border_color};border-radius:16px;
                                 padding:20px;margin-bottom:12px;">
@@ -225,8 +232,7 @@ for tab_idx, (tab, algo) in enumerate(zip(tabs, ALGORITHMS)):
                                     text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px;">
                             {algo} · {badge_label}
                         </div>
-                        {"<div style='font-size:11px;color:#888;margin-bottom:10px;line-height:1.5;'>" + ciri[:80] + ("..." if len(ciri) > 80 else "") + "</div>" if ciri else ""}
-                        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+                        {description_html}<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
                             <span style="background:#121212;border-radius:20px;padding:3px 8px;
                                          font-size:10px;color:#B3B3B3;">🎵 {n_tracks_in_cluster:,}</span>
                             <span style="background:#121212;border-radius:20px;padding:3px 8px;
@@ -237,7 +243,8 @@ for tab_idx, (tab, algo) in enumerate(zip(tabs, ALGORITHMS)):
                                          font-size:10px;color:#B3B3B3;">😊 {valence_str}</span>
                         </div>
                     </div>
-                    """, unsafe_allow_html=True)
+                    """
+                    st.markdown(card_html, unsafe_allow_html=True)
 
         st.markdown("<hr>", unsafe_allow_html=True)
 
