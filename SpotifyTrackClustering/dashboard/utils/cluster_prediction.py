@@ -40,14 +40,14 @@ FEATURE_LABELS = {
 FEATURE_RANGES = {
     "danceability": (0.0, 1.0),
     "energy": (0.0, 1.0),
-    "loudness": (-60.0, 5.0),
+    "loudness": (-50.0, 5.0),
     "speechiness": (0.0, 1.0),
     "acousticness": (0.0, 1.0),
     "instrumentalness": (0.0, 1.0),
     "liveness": (0.0, 1.0),
     "valence": (0.0, 1.0),
-    "tempo": (0.0, 300.0),
-    "duration_ms": (1.0, 3_000_000.0),
+    "tempo": (0.1, 300.0),
+    "duration_ms": (1.0, 5_237_295.0),
 }
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -73,12 +73,15 @@ def load_kmeans_predictor() -> tuple[KMeans, Pipeline]:
         raise ValueError(f"Expected the verified K=6 model, found K={model.n_clusters}")
     if list(model.feature_names_in_) != list(FEATURES):
         raise ValueError("K-Means model feature order does not match the dashboard feature order")
-    if list(getattr(pipeline, "fitur_urut", ())) != list(FEATURES):
+    pipeline_features = list(getattr(pipeline, "feature_names_in_", ()))
+    if pipeline_features != list(FEATURES):
         raise ValueError("Preprocessing pipeline feature order does not match K-Means")
 
     label_map = getattr(model, "cluster_label_map_", None)
+    if label_map is None:
+        label_map = {label: label for label in range(model.n_clusters)}
     if not isinstance(label_map, dict) or set(label_map) != set(range(model.n_clusters)):
-        raise ValueError("K-Means artifact is missing its verified cluster-label mapping")
+        raise ValueError("K-Means cluster-label mapping must contain every model label")
     if set(label_map.values()) != set(range(model.n_clusters)):
         raise ValueError("K-Means cluster-label mapping is not a one-to-one mapping for clusters 0-5")
 
@@ -146,8 +149,8 @@ def predict_cluster(
     features: dict[str, float],
     model: KMeans,
     pipeline: Pipeline,
-) -> tuple[int, pd.DataFrame, int]:
-    """Transform raw feature values in training order and return saved cluster ID."""
+) -> tuple[int, pd.DataFrame, int, list[dict[str, int | float]]]:
+    """Transform raw inputs once and return the predicted cluster and centroid distances."""
     raw_frame = pd.DataFrame(
         [{name: features[name] for name in FEATURES}],
         columns=FEATURES,
@@ -160,11 +163,28 @@ def predict_cluster(
         transformed = pd.DataFrame(transformed, columns=output_features)
     if len(output_features) != len(FEATURES) or set(output_features) != set(FEATURES):
         raise ValueError("Preprocessing output features do not match K-Means training")
-    transformed = transformed.loc[:, list(FEATURES)]
+    model_features = list(model.feature_names_in_)
+    if model_features != list(FEATURES):
+        raise ValueError("K-Means model feature order does not match the prediction features")
+    transformed = transformed.loc[:, model_features]
 
     model_label = int(model.predict(transformed)[0])
-    cluster_label = int(model.cluster_label_map_[model_label])
-    return cluster_label, transformed, model_label
+    label_map = getattr(model, "cluster_label_map_", None)
+    if label_map is None:
+        label_map = {label: label for label in range(model.n_clusters)}
+    cluster_label = int(label_map[model_label])
+    centroid_distances = model.transform(transformed)[0]
+    distance_ranking = sorted(
+        (
+            {
+                "cluster": int(label_map[label]),
+                "distance": float(distance),
+            }
+            for label, distance in enumerate(centroid_distances)
+        ),
+        key=lambda item: item["distance"],
+    )
+    return cluster_label, transformed, model_label, distance_ranking
 
 
 def cluster_signature(song: dict[str, Any]) -> tuple[Any, ...]:

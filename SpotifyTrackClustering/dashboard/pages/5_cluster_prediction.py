@@ -16,6 +16,7 @@ if str(_DASHBOARD) not in sys.path:
 from utils.cluster_prediction import (
     FEATURES,
     FEATURE_LABELS,
+    FEATURE_RANGES,
     cluster_signature,
     load_cluster_context,
     load_kmeans_predictor,
@@ -90,22 +91,18 @@ with st.form("cluster_prediction_form"):
     input_specs = [
         ("danceability", "Danceability", 0.58, "How suitable the track is for dancing (0–1)."),
         ("energy", "Energy", 0.67, "Perceived intensity and activity (0–1)."),
-        ("loudness", "Loudness (dB)", -7.2, "Track loudness in decibels; training data spans about -40.6 to 0.6 dB."),
+        ("loudness", "Loudness (dB)", -7.2, "Track loudness in decibels; the source dataset spans about -49.5 to 4.5 dB."),
         ("speechiness", "Speechiness", 0.05, "Presence of spoken words (0–1)."),
         ("acousticness", "Acousticness", 0.19, "Confidence the track is acoustic (0–1)."),
         ("instrumentalness", "Instrumentalness", 0.0, "Likelihood the track contains no vocals (0–1)."),
         ("liveness", "Liveness", 0.13, "Likelihood the track was performed live (0–1)."),
         ("valence", "Valence", 0.47, "Musical positivity or mood (0–1)."),
-        ("tempo", "Tempo (BPM)", 122.0, "Estimated beats per minute (0–300 BPM)."),
-        ("duration_ms", "Duration (milliseconds)", 213_000.0, "Track length in milliseconds (1–3,000,000 ms)."),
+        ("tempo", "Tempo (BPM)", 122.0, "Estimated beats per minute (must be positive)."),
+        ("duration_ms", "Duration (milliseconds)", 213_000.0, "Track length in milliseconds (positive; source dataset maximum is 5,237,295 ms)."),
     ]
 
     for index, (name, label, default, help_text) in enumerate(input_specs):
-        minimum, maximum = {
-            "loudness": (-60.0, 5.0),
-            "tempo": (0.0, 300.0),
-            "duration_ms": (1.0, 3_000_000.0),
-        }.get(name, (0.0, 1.0))
+        minimum, maximum = FEATURE_RANGES[name]
         with feature_cols[index % 2]:
             if name in {"loudness", "tempo", "duration_ms"}:
                 value = st.number_input(
@@ -140,7 +137,9 @@ if submitted:
         for error in errors:
             st.error(error)
     else:
-        cluster_id, transformed, model_label = predict_cluster(feature_values, model, pipeline)
+        cluster_id, transformed, model_label, centroid_distances = predict_cluster(
+            feature_values, model, pipeline
+        )
         st.session_state["prediction_result"] = {
             "title": title.strip(),
             "artist": artist.strip(),
@@ -148,6 +147,7 @@ if submitted:
             "genre": genre.strip(),
             "features": {name: float(feature_values[name]) for name in FEATURES},
             "cluster": cluster_id,
+            "centroid_distances": centroid_distances,
             "closest_features": sorted(
                 FEATURES,
                 key=lambda name: abs(
@@ -191,6 +191,23 @@ if result is not None:
         if interpretation is not None and "jumlah_lagu" in interpretation.index
         else None
     )
+    percentage = (
+        float(interpretation["persen_lagu"])
+        if interpretation is not None and "persen_lagu" in interpretation.index
+        else None
+    )
+    if count is not None and percentage is not None:
+        cluster_summary = f"{count:,} training tracks ({percentage:.2f}%) in this cluster"
+    elif count is not None:
+        cluster_summary = f"{count:,} training tracks in this cluster"
+    else:
+        cluster_summary = "Existing K-Means cluster"
+    cluster_names = {}
+    if {"klaster", "nama_playlist"}.issubset(interpretations.columns):
+        cluster_names = {
+            int(row["klaster"]): str(row["nama_playlist"])
+            for _, row in interpretations.iterrows()
+        }
 
     safe_title = html.escape(result["title"])
     safe_artist = html.escape(result["artist"])
@@ -209,7 +226,7 @@ if result is not None:
         Cluster {cluster_id}: {safe_playlist}
       </div>
       <div style="font-size:13px;color:#B3B3B3;margin-top:8px;">
-        {f'{count:,} training tracks in this cluster' if count is not None else 'Existing K-Means cluster'}
+        {cluster_summary}
       </div>
     </div>
     """, unsafe_allow_html=True)
@@ -221,6 +238,31 @@ if result is not None:
     if result["closest_features"]:
         nearest = ", ".join(FEATURE_LABELS[name] for name in result["closest_features"])
         st.caption(f"Among the 10 inputs, the closest feature values to this cluster centroid are: {nearest}.")
+
+    st.markdown("#### Euclidean distance to all cluster centroids")
+    st.caption("Lower distance means a nearer centroid; distances are not confidence scores.")
+    nearest_centroid = result["centroid_distances"][0]
+    nearest_centroid_name = cluster_names.get(
+        nearest_centroid["cluster"], f"Cluster {nearest_centroid['cluster']}"
+    )
+    st.metric(
+        "Nearest centroid",
+        f"Cluster {nearest_centroid['cluster']}: {nearest_centroid_name}",
+        f"distance {nearest_centroid['distance']:.3f}",
+    )
+    distance_rows = []
+    for rank, item in enumerate(result["centroid_distances"], start=1):
+        distance_cluster = item["cluster"]
+        distance_rows.append({
+            "Rank": rank,
+            "Cluster": (
+                f"Cluster {distance_cluster}: "
+                f"{cluster_names.get(distance_cluster, f'Cluster {distance_cluster}')}"
+            ),
+            "Euclidean distance": item["distance"],
+        })
+    distance_table = pd.DataFrame(distance_rows)
+    st.dataframe(distance_table, use_container_width=True, hide_index=True)
 
     result_rows = []
     raw_cluster = None
