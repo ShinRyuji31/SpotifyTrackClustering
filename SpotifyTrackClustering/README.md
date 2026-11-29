@@ -176,7 +176,7 @@ Repository root/
 | Halaman | Konten |
 |---------|--------|
 | **Overview** | Statistik dataset, ringkasan algoritma, preview playlist K-Means |
-| **Playlist Explorer** | Koleksi playlist per algoritma, tracklist interaktif |
+| **Playlist Explorer** | Koleksi playlist per algoritma, tracklist interaktif, ekspor CSV seluruh algoritma atau klaster |
 | **Cluster Analytics** | PCA 2D scatter, radar chart, heatmap fitur, distribusi ukuran |
 | **Model Comparison** | Peringkat algoritma, metrik per K, bar chart perbandingan |
 | **Cluster Prediction** | Prediksi cluster K-Means dari fitur audio mentah dan koleksi sementara |

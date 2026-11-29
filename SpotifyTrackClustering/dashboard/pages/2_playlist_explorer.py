@@ -16,6 +16,7 @@ from utils.data_loader import (
     format_duration, get_tracks_with_labels, load_cluster_profile,
     load_interpretasi, load_dataset_scaled,
 )
+from utils.playlist_export import playlist_export_csv_bytes, playlist_export_filename
 
 st.set_page_config(
     page_title="Playlist Explorer — Music Clusters",
@@ -270,6 +271,43 @@ for tab_idx, (tab, algo) in enumerate(zip(tabs, ALGORITHMS)):
             key=f"cluster_sel_{algo}",
         )
         selected_cluster = cluster_options[selected_name]
+
+        has_dbscan_noise = algo == "DBSCAN" and tracks_df["label"].eq(-1).any()
+        export_cols = st.columns(3 if has_dbscan_noise else 2)
+        with export_cols[0]:
+            st.download_button(
+                "Download all songs (CSV)",
+                data=playlist_export_csv_bytes(tracks_df),
+                file_name=playlist_export_filename(algo),
+                mime="text/csv",
+                key=f"download_all_{algo}",
+            )
+        with export_cols[1]:
+            selected_description = (
+                "DBSCAN noise songs"
+                if algo == "DBSCAN" and selected_cluster == -1
+                else f"cluster {selected_cluster}"
+            )
+            st.download_button(
+                f"Download selected {selected_description} (CSV)",
+                data=playlist_export_csv_bytes(tracks_df, int(selected_cluster)),
+                file_name=playlist_export_filename(algo, int(selected_cluster)),
+                mime="text/csv",
+                key=f"download_selected_{algo}_{selected_cluster}",
+            )
+        if has_dbscan_noise:
+            with export_cols[2]:
+                st.download_button(
+                    "Download DBSCAN noise only (CSV)",
+                    data=playlist_export_csv_bytes(tracks_df, -1),
+                    file_name=playlist_export_filename("DBSCAN", -1),
+                    mime="text/csv",
+                    key="download_dbscan_noise",
+                )
+            st.caption(
+                "The all-DBSCAN export includes noise label -1; use the separate "
+                "noise export to download those tracks alone."
+            )
 
         # Filter tracks
         selected_tracks = tracks_df[tracks_df["label"] == selected_cluster].copy()
