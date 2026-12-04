@@ -28,7 +28,7 @@ st.set_page_config(
     page_title="Spotify Clustering Dashboard",
     page_icon=None,
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="locked",
     menu_items={
         "Get Help": None,
         "Report a bug": None,
