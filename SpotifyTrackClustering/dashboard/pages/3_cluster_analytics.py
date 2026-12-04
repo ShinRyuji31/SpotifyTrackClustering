@@ -24,7 +24,7 @@ from utils.visualizations import (
 
 st.set_page_config(
     page_title="Cluster Analytics — Music Clusters",
-    page_icon="📈",
+    page_icon=None,
     layout="wide",
 )
 render_sidebar_navigation()
@@ -42,11 +42,11 @@ hr { border-color: #282828; }
 # ── Page Header ───────────────────────────────────────────────────────────────
 st.markdown("""
 <div style="margin-bottom: 32px;">
-    <div style="font-size: 13px; color: #1DB954; font-weight: 600; 
+    <div style="font-size: 13px; color: #1DB954; font-weight: 600;
                 text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px;">
         Visualisasi
     </div>
-    <h1 style="font-size: 42px; font-weight: 800; color: #FFFFFF; 
+    <h1 style="font-size: 38px; font-weight: 700; color: #FFFFFF;
                letter-spacing: -0.04em; margin: 0 0 12px;">
         Cluster Analytics
     </h1>
@@ -60,7 +60,7 @@ st.markdown("""
 # ── Algorithm Selector ────────────────────────────────────────────────────────
 sel_col, _, _ = st.columns([2, 2, 2])
 with sel_col:
-    algo_options = {f"{ALGO_ICON[a]} {a}": a for a in ALGORITHMS}
+    algo_options = {a: a for a in ALGORITHMS}
     selected_name = st.selectbox(
         "Pilih Algoritma",
         options=list(algo_options.keys()),
@@ -212,7 +212,7 @@ with tab3:
         <div style="font-size:11px;color:#B3B3B3;text-transform:uppercase;letter-spacing:0.1em;
                     font-weight:600;margin-bottom:4px;">Heatmap Profil Klaster</div>
         <div style="font-size:14px;color:#666;">
-            Rata-rata fitur tiap klaster dalam skala z-score. Merah = di atas rata-rata, 
+            Rata-rata fitur tiap klaster dalam skala z-score. Merah = di atas rata-rata,
             Biru = di bawah rata-rata semua lagu.
         </div>
     </div>
@@ -301,7 +301,7 @@ with tab4:
         # Note for DBSCAN
         if algo == "DBSCAN":
             st.info(f"""
-            **Catatan DBSCAN:** {n_noise:,} lagu ({100*n_noise/len(labels):.1f}%) dikategorikan sebagai 
-            **noise** (label -1) karena tidak memenuhi kriteria kepadatan minimum 
+            **Catatan DBSCAN:** {n_noise:,} lagu ({100*n_noise/len(labels):.1f}%) dikategorikan sebagai
+            **noise** (label -1) karena tidak memenuhi kriteria kepadatan minimum
             (eps=1.4, min_samples=20). Noise tidak termasuk dalam klaster manapun.
             """)

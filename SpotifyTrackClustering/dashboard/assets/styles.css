@@ -1,0 +1,179 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+:root {
+  --background: #121212;
+  --surface: #181818;
+  --elevated: #242424;
+  --text: #F5F5F5;
+  --secondary: #A7A7A7;
+  --muted: #737373;
+  --green: #1DB954;
+  --green-hover: #1ED760;
+  --border: #282828;
+}
+
+html, body, [class*="css"] {
+  font-family: "Inter", "Segoe UI", sans-serif !important;
+}
+.stApp { background: var(--background); }
+.block-container {
+  max-width: 1180px;
+  padding-top: 2.25rem;
+  padding-bottom: 3rem;
+}
+[data-testid="stSidebar"] {
+  background: #0B0B0B;
+  border-right: 1px solid var(--border);
+  min-width: 238px;
+}
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] { width: 100%; }
+[data-testid="stSidebarUserContent"] { padding: 1rem 0.75rem; }
+
+.page-header { margin-bottom: 28px; }
+.page-kicker {
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.page-header h1 {
+  color: var(--text);
+  font-size: 38px;
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  margin: 0 0 10px;
+}
+.page-header p {
+  color: var(--secondary);
+  font-size: 15px;
+  line-height: 1.65;
+  max-width: 760px;
+  margin: 0;
+}
+
+[data-testid="stMetric"] {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+[data-testid="stMetricLabel"] {
+  color: var(--secondary) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+[data-testid="stMetricValue"] {
+  color: var(--text) !important;
+  font-size: 26px !important;
+  font-weight: 700 !important;
+}
+
+.stButton > button, .stDownloadButton > button {
+  background: var(--green);
+  color: #07130B;
+  border: 0;
+  border-radius: 7px;
+  font-weight: 700;
+  min-height: 40px;
+  padding: 8px 18px;
+}
+.stButton > button:hover, .stDownloadButton > button:hover {
+  background: var(--green-hover);
+  border: 0;
+  color: #07130B;
+}
+
+[data-testid="stTabs"] [role="tab"] {
+  color: var(--secondary);
+  font-weight: 600;
+  border-bottom: 2px solid transparent;
+}
+[data-testid="stTabs"] [aria-selected="true"] {
+  color: var(--text) !important;
+  border-bottom-color: var(--green) !important;
+}
+[data-testid="stSelectbox"] > div > div,
+[data-testid="stTextInput"] > div > div,
+[data-testid="stNumberInput"] > div > div {
+  background: var(--surface);
+  border-color: var(--border);
+  border-radius: 7px;
+}
+[data-testid="stDataFrame"] {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+hr { border-color: var(--border); }
+
+.surface-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px;
+}
+.metric-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  min-height: 112px;
+}
+.metric-card-value {
+  color: var(--text);
+  font-size: 30px;
+  line-height: 1;
+  font-weight: 700;
+  margin-bottom: 9px;
+}
+.metric-card-label {
+  color: var(--secondary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.section-title {
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 700;
+  margin: 28px 0 12px;
+}
+.section-description {
+  color: var(--secondary);
+  font-size: 13px;
+  margin: -6px 0 14px;
+}
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 8px 18px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+.nav-brand img { width: 36px; height: 36px; object-fit: contain; }
+.nav-brand-title { color: var(--text); font-size: 15px; font-weight: 700; }
+.nav-brand-subtitle { color: var(--secondary); font-size: 10px; margin-top: 3px; }
+[data-testid="stSidebar"] [data-testid="stPageLink"] a {
+  border-radius: 7px;
+  min-height: 42px;
+  color: var(--secondary) !important;
+  padding: 8px 10px;
+  margin: 2px 0;
+  font-size: 14px;
+}
+[data-testid="stSidebar"] [data-testid="stPageLink"] a:hover {
+  background: var(--elevated);
+  color: var(--text) !important;
+}
+[data-testid="stSidebar"] [data-testid="stPageLink"] a[aria-current="page"] {
+  background: #203C28;
+  color: var(--text) !important;
+  border-left: 3px solid var(--green);
+}

@@ -16,6 +16,7 @@ from utils.data_loader import (
     load_interpretasi,
 )
 from utils.navigation import render_sidebar_navigation
+from utils.styles import page_header
 from utils.visualizations import plot_cluster_sizes
 
 st.set_page_config(
@@ -45,22 +46,11 @@ hr { border-color: #282828; }
 """, unsafe_allow_html=True)
 
 # ── Page header ──────────────────────────────────────────────────────────────
-st.markdown("""
-<div style="margin-bottom: 32px;">
-    <div style="font-size: 13px; color: #1DB954; font-weight: 600; 
-                text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px;">
-        Data Mining Project
-    </div>
-    <h1 style="font-size: 42px; font-weight: 800; color: #FFFFFF; 
-               letter-spacing: -0.04em; margin: 0 0 12px;">
-        Spotify Track Clustering
-    </h1>
-    <p style="font-size: 16px; color: #B3B3B3; max-width: 700px; line-height: 1.6; margin: 0;">
-        Analisis klasterisasi 10.000 lagu Spotify menggunakan 10 fitur audio. 
-        Setiap algoritma menghasilkan koleksi playlist unik berdasarkan karakteristik musik.
-    </p>
-</div>
-""", unsafe_allow_html=True)
+page_header(
+    "Data Mining Project",
+    "Overview",
+    "Analisis 10.000 lagu Spotify menggunakan 10 fitur audio dan empat algoritma clustering.",
+)
 
 # ── Load data ─────────────────────────────────────────────────────────────────
 with st.spinner("Memuat data..."):

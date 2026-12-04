@@ -23,7 +23,7 @@ from utils.navigation import render_sidebar_navigation
 
 st.set_page_config(
     page_title="Similar Songs — Music Clusters",
-    page_icon="🎵",
+    page_icon=None,
     layout="wide",
 )
 render_sidebar_navigation()

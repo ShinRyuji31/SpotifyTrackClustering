@@ -21,7 +21,7 @@ from utils.playlist_export import playlist_export_csv_bytes, playlist_export_fil
 
 st.set_page_config(
     page_title="Playlist Explorer — Music Clusters",
-    page_icon="🎧",
+    page_icon=None,
     layout="wide",
 )
 render_sidebar_navigation()
@@ -43,16 +43,16 @@ div[data-testid="stDataFrame"] table { font-size: 13px !important; }
 # ── Page Header ───────────────────────────────────────────────────────────────
 st.markdown("""
 <div style="margin-bottom: 32px;">
-    <div style="font-size: 13px; color: #1DB954; font-weight: 600; 
+    <div style="font-size: 13px; color: #1DB954; font-weight: 600;
                 text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px;">
         Eksplorasi Musik
     </div>
-    <h1 style="font-size: 42px; font-weight: 800; color: #FFFFFF; 
+    <h1 style="font-size: 38px; font-weight: 700; color: #FFFFFF;
                letter-spacing: -0.04em; margin: 0 0 12px;">
         Playlist Explorer
     </h1>
     <p style="font-size: 16px; color: #B3B3B3; max-width: 700px; line-height: 1.6; margin: 0;">
-        Jelajahi koleksi playlist dari setiap algoritma clustering. Setiap klaster 
+        Jelajahi koleksi playlist dari setiap algoritma clustering. Setiap klaster
         merepresentasikan sebuah playlist dengan karakteristik audio yang unik.
     </p>
 </div>
@@ -124,7 +124,7 @@ def _generic_playlist_name(algo: str, cluster_id: int, profile_df: pd.DataFrame)
 
 
 # ── Algorithm Tabs ────────────────────────────────────────────────────────────
-tab_labels = [f"{ALGO_ICON[a]} {a}" for a in ALGORITHMS]
+tab_labels = [a for a in ALGORITHMS]
 tabs = st.tabs(tab_labels)
 
 for tab_idx, (tab, algo) in enumerate(zip(tabs, ALGORITHMS)):
@@ -348,7 +348,7 @@ for tab_idx, (tab, algo) in enumerate(zip(tabs, ALGORITHMS)):
             {pl_display}
         </div>
         <div style="font-size:13px;color:#B3B3B3;margin-bottom:16px;">
-            Menampilkan {min(50, total_in_cluster)} dari {total_in_cluster:,} lagu 
+            Menampilkan {min(50, total_in_cluster)} dari {total_in_cluster:,} lagu
             (diurutkan berdasarkan popularitas)
         </div>
         """, unsafe_allow_html=True)

@@ -48,10 +48,10 @@ ALGO_COLOR = {
     "DBSCAN": "#FF4F4F",
 }
 ALGO_ICON = {
-    "K-Means": "🎯",
-    "GMM": "🌊",
-    "Hierarchical": "🌿",
-    "DBSCAN": "🔍",
+    "K-Means": "",
+    "GMM": "",
+    "Hierarchical": "",
+    "DBSCAN": "",
 }
 
 # ---------------------------------------------------------------------------

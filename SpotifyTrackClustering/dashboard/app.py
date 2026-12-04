@@ -26,7 +26,7 @@ if "data_root" not in st.session_state:
 # ---------------------------------------------------------------------------
 st.set_page_config(
     page_title="Spotify Clustering Dashboard",
-    page_icon="🎵",
+    page_icon=None,
     layout="wide",
     initial_sidebar_state="expanded",
     menu_items={
@@ -302,41 +302,54 @@ render_sidebar_navigation()
 # ---------------------------------------------------------------------------
 # Landing page (shown when visiting /app.py directly)
 # ---------------------------------------------------------------------------
-st.markdown("""
-<div style="text-align: center; padding: 60px 20px 40px;">
-    <div style="font-size: 56px; margin-bottom: 16px;">🎵</div>
-    <h1 style="font-size: 48px; font-weight: 800; color: #FFFFFF; 
-               letter-spacing: -0.04em; margin-bottom: 12px;">
-        Spotify Music Clusters
-    </h1>
-    <p style="font-size: 18px; color: #B3B3B3; max-width: 600px; 
-              margin: 0 auto 32px; line-height: 1.6;">
-        Explore 10,000 Spotify tracks grouped into playlists by four machine learning 
-        clustering algorithms. Discover patterns in audio features.
-    </p>
-    <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-        <span style="background: #1E1E1E; border: 1px solid #282828; border-radius: 500px; 
-                     padding: 8px 20px; font-size: 13px; color: #1DB954; font-weight: 600;">
-            🎯 K-Means
-        </span>
-        <span style="background: #1E1E1E; border: 1px solid #282828; border-radius: 500px; 
-                     padding: 8px 20px; font-size: 13px; color: #E8871E; font-weight: 600;">
-            🌊 GMM
-        </span>
-        <span style="background: #1E1E1E; border: 1px solid #282828; border-radius: 500px; 
-                     padding: 8px 20px; font-size: 13px; color: #4A9EFF; font-weight: 600;">
-            🌿 Hierarchical
-        </span>
-        <span style="background: #1E1E1E; border: 1px solid #282828; border-radius: 500px; 
-                     padding: 8px 20px; font-size: 13px; color: #FF4F4F; font-weight: 600;">
-            🔍 DBSCAN
-        </span>
-    </div>
-</div>
-""", unsafe_allow_html=True)
+from utils.styles import page_header
 
-st.markdown("""
-<div style="text-align: center; color: #555; font-size: 14px; padding-bottom: 40px;">
-    👈 Use the sidebar to navigate between pages
-</div>
-""", unsafe_allow_html=True)
+page_header(
+    "Spotify music analytics",
+    "Spotify Music Clusters",
+    "Explore 10,000 Spotify tracks through clustering models based on 10 audio features.",
+)
+
+col1, col2, col3 = st.columns(3)
+metrics = [
+    ("10,000", "Tracks analyzed"),
+    ("10", "Audio features"),
+    ("4", "Clustering algorithms"),
+]
+for column, (value, label) in zip((col1, col2, col3), metrics):
+    with column:
+        st.markdown(
+            f'<div class="metric-card"><div class="metric-card-value">{value}</div>'
+            f'<div class="metric-card-label">{label}</div></div>',
+            unsafe_allow_html=True,
+        )
+
+st.markdown('<div class="section-title">Clustering algorithms</div>', unsafe_allow_html=True)
+algo_cols = st.columns(4)
+algorithms = [
+    ("K-Means", "Partition-based"),
+    ("Gaussian Mixture Model", "Probabilistic"),
+    ("Hierarchical Clustering", "Agglomerative"),
+    ("DBSCAN", "Density-based"),
+]
+for column, (name, approach) in zip(algo_cols, algorithms):
+    with column:
+        st.markdown(
+            f'<div class="surface-card"><div style="font-size:15px;font-weight:700;color:#F5F5F5;">'
+            f'{name}</div><div style="font-size:12px;color:#A7A7A7;margin-top:6px;">'
+            f'{approach}</div></div>',
+            unsafe_allow_html=True,
+        )
+
+st.markdown('<div class="section-title">Explore the dashboard</div>', unsafe_allow_html=True)
+st.markdown(
+    '<div class="surface-card" style="color:#A7A7A7;line-height:1.8;">'
+    '<strong style="color:#F5F5F5;">Overview</strong> summarizes the dataset and clustering results. '
+    '<strong style="color:#F5F5F5;">Playlist Explorer</strong> opens clusters as track collections. '
+    '<strong style="color:#F5F5F5;">Cluster Analytics</strong> visualizes cluster structure. '
+    '<strong style="color:#F5F5F5;">Model Comparison</strong> compares evaluation metrics. '
+    '<strong style="color:#F5F5F5;">Cluster Prediction</strong> assigns a song to a cluster. '
+    '<strong style="color:#F5F5F5;">Similar Songs</strong> finds tracks with related audio features.'
+    '</div>',
+    unsafe_allow_html=True,
+)

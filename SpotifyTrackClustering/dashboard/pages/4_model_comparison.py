@@ -26,7 +26,7 @@ from utils.visualizations import (
 
 st.set_page_config(
     page_title="Model Comparison — Music Clusters",
-    page_icon="⚡",
+    page_icon=None,
     layout="wide",
 )
 render_sidebar_navigation()
@@ -51,11 +51,11 @@ hr { border-color: #282828; }
 # ── Page Header ───────────────────────────────────────────────────────────────
 st.markdown("""
 <div style="margin-bottom: 32px;">
-    <div style="font-size: 13px; color: #1DB954; font-weight: 600; 
+    <div style="font-size: 13px; color: #1DB954; font-weight: 600;
                 text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px;">
         Evaluasi & Perbandingan
     </div>
-    <h1 style="font-size: 42px; font-weight: 800; color: #FFFFFF; 
+    <h1 style="font-size: 38px; font-weight: 700; color: #FFFFFF;
                letter-spacing: -0.04em; margin: 0 0 12px;">
         Model Comparison
     </h1>
@@ -89,16 +89,16 @@ st.markdown(f"""
             display: flex; align-items: center; gap: 20px;">
     <div style="font-size: 48px;">{best_icon}</div>
     <div>
-        <div style="font-size: 11px; color: {best_color}; font-weight: 700; 
+        <div style="font-size: 11px; color: {best_color}; font-weight: 700;
                     text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 6px;">
             🏆 Algoritma Terbaik
         </div>
-        <div style="font-size: 32px; font-weight: 800; color: #FFFFFF; 
+        <div style="font-size: 32px; font-weight: 800; color: #FFFFFF;
                     letter-spacing: -0.03em; margin-bottom: 6px;">
             {best_algo}
         </div>
         <div style="font-size: 14px; color: #B3B3B3;">
-            {ALGO_DISPLAY.get(best_algo, '')} · {best_m.get('n_clusters', '—')} klaster · 
+            {ALGO_DISPLAY.get(best_algo, '')} · {best_m.get('n_clusters', '—')} klaster ·
             Silhouette: <strong style="color: {best_color};">{best_m.get('silhouette', '—')}</strong>
         </div>
     </div>
@@ -151,7 +151,7 @@ dbscan_m = algo_metrics.get("DBSCAN", {})
 st.markdown("""
 <div style="background: #1A1515; border: 1px solid #FF4F4F44; border-left: 4px solid #FF4F4F;
             border-radius: 16px; padding: 20px 24px; margin-bottom: 24px;">
-    <div style="font-size: 11px; color: #FF4F4F; font-weight: 700; text-transform: uppercase; 
+    <div style="font-size: 11px; color: #FF4F4F; font-weight: 700; text-transform: uppercase;
                 letter-spacing: 0.1em; margin-bottom: 8px;">🔍 DBSCAN — Dilaporkan Terpisah</div>
     <div style="font-size: 13px; color: #B3B3B3; line-height: 1.6;">
         DBSCAN tidak dapat dibandingkan secara langsung karena:
@@ -211,7 +211,7 @@ with chart_tab1:
                 📐 Metodologi Peringkat
             </div>
             <div style="font-size:13px;color:#B3B3B3;line-height:1.7;">
-                Peringkat dihitung dengan membandingkan K-Means, GMM (full covariance), 
+                Peringkat dihitung dengan membandingkan K-Means, GMM (full covariance),
                 dan Hierarchical (ward linkage) pada K yang sama (K=2, K=6, K=10 — K terbaik masing-masing algoritma):
                 <br><br>
                 1. Untuk setiap K, ketiga algoritma diperingkat per metrik (Silhouette ↑, Davies-Bouldin ↓, Calinski-Harabasz ↑)<br>
@@ -243,7 +243,7 @@ with chart_tab1:
 with chart_tab2:
     st.markdown("""
     <div style="font-size:14px;color:#666;margin-bottom:20px;">
-        Kurva evaluasi metrik terhadap jumlah klaster K, untuk setiap algoritma 
+        Kurva evaluasi metrik terhadap jumlah klaster K, untuk setiap algoritma
         (GMM: full covariance; Hierarchical: ward linkage).
     </div>
     """, unsafe_allow_html=True)
