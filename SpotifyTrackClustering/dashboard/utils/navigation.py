@@ -73,7 +73,6 @@ def render_sidebar_navigation() -> None:
               </div>
             </div>
             <div class="sidebar-brand-nav-spacer"></div>
-            <div class="sidebar-navigation-label">Navigation</div>
             """,
             unsafe_allow_html=True,
         )
