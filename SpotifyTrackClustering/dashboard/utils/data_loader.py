@@ -47,19 +47,10 @@ ALGO_COLOR = {
     "Hierarchical": "#4A9EFF",
     "DBSCAN": "#FF4F4F",
 }
-ALGO_ICON = {
-    "K-Means": "",
-    "GMM": "",
-    "Hierarchical": "",
-    "DBSCAN": "",
-}
-
 # ---------------------------------------------------------------------------
 # Cluster interpretation / playlist names
 # Loaded from interpretasi_klaster.csv when available; fallback to auto-names.
 # ---------------------------------------------------------------------------
-PLAYLIST_EMOJI = ["🔥", "🌙", "⚡", "🌿", "💃", "🎸", "🎹", "🌊", "🎺", "🎻"]
-
 # ---------------------------------------------------------------------------
 # Core loaders (all cached)
 # ---------------------------------------------------------------------------

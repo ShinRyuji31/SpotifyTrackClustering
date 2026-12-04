@@ -1,8 +1,10 @@
 """Shared Spotify-inspired sidebar branding and text-based page navigation."""
 from __future__ import annotations
 
-import streamlit as st
+import base64
 from pathlib import Path
+
+import streamlit as st
 
 from utils.styles import inject_styles
 
@@ -12,15 +14,21 @@ def render_sidebar_navigation() -> None:
     inject_styles()
     with st.sidebar:
         logo = Path(__file__).resolve().parent.parent / "assets" / "spotify_logo.webp"
-        brand_col, title_col = st.columns([1, 4])
-        with brand_col:
-            st.image(str(logo), width=36)
-        with title_col:
-            st.markdown(
-                '<div class="nav-brand-title">Spotify Music Clusters</div>'
-                '<div class="nav-brand-subtitle">Data Mining Project</div>',
-                unsafe_allow_html=True,
-            )
+        logo_data = base64.b64encode(logo.read_bytes()).decode("ascii")
+        st.markdown(
+            f"""
+            <div class="nav-brand">
+              <img src="data:image/webp;base64,{logo_data}" alt="Spotify">
+              <div>
+                <div class="nav-brand-title">Spotify Music Clusters</div>
+                <div class="nav-brand-subtitle">Data Mining Project</div>
+              </div>
+            </div>
+            <div style="height:24px"></div>
+            <div class="sidebar-navigation-label">Navigation</div>
+            """,
+            unsafe_allow_html=True,
+        )
 
         st.page_link("app.py", label="Home", icon=None)
         st.page_link("pages/1_home.py", label="Overview", icon=None)

@@ -11,7 +11,7 @@ if str(_DASHBOARD) not in sys.path:
 
 import streamlit as st
 from utils.data_loader import (
-    ALGO_COLOR, ALGO_DISPLAY, ALGO_ICON, ALGORITHMS,
+    ALGO_COLOR, ALGO_DISPLAY, ALGORITHMS,
     get_best_algo_metrics, load_cluster_profile, load_dataset_bersih,
     load_interpretasi,
 )
@@ -21,29 +21,10 @@ from utils.visualizations import plot_cluster_sizes
 
 st.set_page_config(
     page_title="Overview — Music Clusters",
-    page_icon="📊",
+    page_icon=None,
     layout="wide",
 )
 render_sidebar_navigation()
-
-# Re-inject CSS (pages need their own injection)
-st.markdown("""
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-html, body, [class*="css"] { font-family: 'Inter', sans-serif !important; }
-.stApp { background-color: #121212; }
-[data-testid="stSidebar"] { background-color: #000; border-right: 1px solid #282828; }
-[data-testid="stMetric"] {
-    background: #1E1E1E; border: 1px solid #282828;
-    border-radius: 12px; padding: 16px 20px; transition: border-color 0.2s;
-}
-[data-testid="stMetric"]:hover { border-color: #1DB954; }
-[data-testid="stMetricLabel"] { color: #B3B3B3 !important; font-size: 11px !important; 
-    font-weight: 600 !important; text-transform: uppercase; letter-spacing: 0.08em; }
-[data-testid="stMetricValue"] { color: #FFFFFF !important; font-weight: 700 !important; }
-hr { border-color: #282828; }
-</style>
-""", unsafe_allow_html=True)
 
 # ── Page header ──────────────────────────────────────────────────────────────
 page_header(
@@ -110,7 +91,7 @@ with col4:
     st.markdown(f"""
     <div class="hero-stat" style="background:#1E1E1E;border:1px solid #282828;border-radius:16px;padding:24px 16px;text-align:center;">
         <div style="font-size:28px;font-weight:800;color:{best_color};line-height:1;margin-bottom:8px;">
-            {ALGO_ICON.get(best_algo, '🏆')} {best_algo}
+            {best_algo}
         </div>
         <div style="font-size:12px;color:#B3B3B3;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;">
             Algoritma Terbaik
@@ -132,7 +113,6 @@ cols = st.columns(4)
 for i, algo in enumerate(ALGORITHMS):
     m = algo_metrics.get(algo, {})
     color = ALGO_COLOR[algo]
-    icon = ALGO_ICON[algo]
     n_clust = m.get("n_clusters", "—")
     sil = m.get("silhouette")
     rank = m.get("rank")
@@ -158,8 +138,7 @@ for i, algo in enumerate(ALGORITHMS):
         st.markdown(f"""
         <div style="background:#1E1E1E;border:{border};border-radius:16px;padding:20px;
                     min-height:160px;transition:all 0.2s;">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-                <span style="font-size:22px;">{icon}</span>
+            <div style="display:flex;align-items:center;justify-content:flex-end;margin-bottom:12px;">
                 {rank_badge}
             </div>
             <div style="font-size:16px;font-weight:700;color:#FFFFFF;margin-bottom:4px;">{algo}</div>
@@ -187,25 +166,24 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 features_info = [
-    ("🕺", "Danceability", "Seberapa cocok lagu untuk berdansa"),
-    ("⚡", "Energy", "Intensitas dan kekuatan musik"),
-    ("🔊", "Loudness", "Volume rata-rata dalam desibel"),
-    ("🗣️", "Speechiness", "Kehadiran kata-kata yang diucapkan"),
-    ("🎸", "Acousticness", "Tingkat akustik vs elektronik"),
-    ("🎹", "Instrumentalness", "Kurangnya vokal"),
-    ("🎤", "Liveness", "Kehadiran penonton/rekaman live"),
-    ("😊", "Valence", "Kepositifan/keceriaan musik"),
-    ("🥁", "Tempo", "Tempo dalam beats per minute (BPM)"),
-    ("⏱️", "Duration", "Durasi lagu dalam milidetik"),
+    ("Danceability", "Seberapa cocok lagu untuk berdansa"),
+    ("Energy", "Intensitas dan kekuatan musik"),
+    ("Loudness", "Volume rata-rata dalam desibel"),
+    ("Speechiness", "Kehadiran kata-kata yang diucapkan"),
+    ("Acousticness", "Tingkat akustik vs elektronik"),
+    ("Instrumentalness", "Kurangnya vokal"),
+    ("Liveness", "Kehadiran penonton/rekaman live"),
+    ("Valence", "Kepositifan/keceriaan musik"),
+    ("Tempo", "Tempo dalam beats per minute (BPM)"),
+    ("Duration", "Durasi lagu dalam milidetik"),
 ]
 
 f_cols = st.columns(5)
-for i, (emoji, name, desc) in enumerate(features_info):
+for i, (name, desc) in enumerate(features_info):
     with f_cols[i % 5]:
         st.markdown(f"""
-        <div style="background:#1A1A1A;border:1px solid #282828;border-radius:12px;
-                    padding:14px;margin-bottom:12px;text-align:center;">
-            <div style="font-size:24px;margin-bottom:6px;">{emoji}</div>
+        <div style="background:#181818;border:1px solid #282828;border-radius:10px;
+                    padding:16px;margin-bottom:12px;min-height:98px;">
             <div style="font-size:13px;font-weight:700;color:#FFFFFF;margin-bottom:4px;">{name}</div>
             <div style="font-size:11px;color:#B3B3B3;line-height:1.4;">{desc}</div>
         </div>
@@ -228,17 +206,17 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 KMEANS_PLAYLISTS = [
-    {"id": 0, "emoji": "🎤", "name": "Rap & Dance Floor", "desc": "Banyak ucapan/rap · Mudah diajak berdansa",
+    {"id": 0, "name": "Rap & Dance Floor", "desc": "Banyak ucapan/rap · Mudah diajak berdansa",
      "tracks": 1463, "bpm": 117, "energy": 0.65, "valence": 0.60, "dance": 0.71, "color": "#1DB954"},
-    {"id": 1, "emoji": "⚡", "name": "Energik & Elektronik", "desc": "Keras · Energi tinggi · Elektronik",
+    {"id": 1, "name": "Energik & Elektronik", "desc": "Keras · Energi tinggi · Elektronik",
      "tracks": 1871, "bpm": 142, "energy": 0.88, "valence": 0.39, "dance": 0.44, "color": "#E8871E"},
-    {"id": 2, "emoji": "🌙", "name": "Tenang Instrumental", "desc": "Pelan · Akustik · Minim vokal",
+    {"id": 2, "name": "Tenang Instrumental", "desc": "Pelan · Akustik · Minim vokal",
      "tracks": 919, "bpm": 103, "energy": 0.22, "valence": 0.19, "dance": 0.36, "color": "#4A9EFF"},
-    {"id": 3, "emoji": "🌿", "name": "Akustik Santai", "desc": "Tenang · Akustik · Sedikit ucapan",
+    {"id": 3, "name": "Akustik Santai", "desc": "Tenang · Akustik · Sedikit ucapan",
      "tracks": 2039, "bpm": 115, "energy": 0.40, "valence": 0.41, "dance": 0.52, "color": "#B467FF"},
-    {"id": 4, "emoji": "😊", "name": "Pop Ceria", "desc": "Ceria · Dance · Sedikit ucapan",
+    {"id": 4, "name": "Pop Ceria", "desc": "Ceria · Dance · Sedikit ucapan",
      "tracks": 2494, "bpm": 120, "energy": 0.74, "valence": 0.69, "dance": 0.66, "color": "#FFD700"},
-    {"id": 5, "emoji": "🎹", "name": "Instrumental Panjang", "desc": "Instrumental · Durasi panjang · Elektronik",
+    {"id": 5, "name": "Instrumental Panjang", "desc": "Instrumental · Durasi panjang · Elektronik",
      "tracks": 1214, "bpm": 127, "energy": 0.75, "valence": 0.36, "dance": 0.61, "color": "#00E5FF"},
 ]
 
@@ -249,7 +227,6 @@ for i, pl in enumerate(KMEANS_PLAYLISTS):
         <div style="background:#1E1E1E;border:1px solid #282828;border-radius:16px;
                     padding:20px;margin-bottom:16px;transition:all 0.2s;
                     border-top: 3px solid {pl['color']};">
-            <div style="font-size:32px;margin-bottom:10px;">{pl['emoji']}</div>
             <div style="font-size:16px;font-weight:700;color:#FFFFFF;margin-bottom:4px;">
                 {pl['name']}
             </div>
@@ -257,20 +234,17 @@ for i, pl in enumerate(KMEANS_PLAYLISTS):
                         letter-spacing:0.08em;margin-bottom:12px;">K-Means · Klaster {pl['id']}</div>
             <div style="font-size:12px;color:#B3B3B3;margin-bottom:12px;">{pl['desc']}</div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <span style="background:#121212;border-radius:20px;padding:4px 10px;
-                             font-size:11px;color:#B3B3B3;">🥁 {pl['bpm']} BPM</span>
-                <span style="background:#121212;border-radius:20px;padding:4px 10px;
-                             font-size:11px;color:#B3B3B3;">⚡ {pl['energy']:.0%}</span>
-                <span style="background:#121212;border-radius:20px;padding:4px 10px;
-                             font-size:11px;color:#B3B3B3;">🎵 {pl['tracks']:,} lagu</span>
+                <span style="font-size:11px;color:#A7A7A7;">{pl['bpm']} BPM</span>
+                <span style="font-size:11px;color:#A7A7A7;">Energy {pl['energy']:.0%}</span>
+                <span style="font-size:11px;color:#A7A7A7;">{pl['tracks']:,} lagu</span>
             </div>
         </div>
         """, unsafe_allow_html=True)
 
 st.markdown("""
 <div style="text-align:center;margin-top:8px;">
-    <div style="font-size:13px;color:#555;">
-        👉 Buka <strong style="color:#1DB954;">Playlist Explorer</strong> di sidebar untuk menjelajahi lagu-lagu dalam setiap playlist
+    <div style="font-size:13px;color:#A7A7A7;">
+        Buka <strong style="color:#1DB954;">Playlist Explorer</strong> di sidebar untuk menjelajahi lagu-lagu dalam setiap playlist
     </div>
 </div>
 """, unsafe_allow_html=True)

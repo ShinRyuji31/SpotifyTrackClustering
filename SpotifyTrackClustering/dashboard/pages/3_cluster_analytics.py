@@ -12,11 +12,12 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 from utils.data_loader import (
-    ALGO_COLOR, ALGO_DISPLAY, ALGO_ICON, ALGORITHMS, FEATURES,
+    ALGO_COLOR, ALGO_DISPLAY, ALGORITHMS, FEATURES,
     get_pca_coords, get_tracks_with_labels, load_cluster_profile,
     load_labels,
 )
 from utils.navigation import render_sidebar_navigation
+from utils.styles import page_header
 from utils.visualizations import (
     plot_cluster_sizes, plot_feature_bars, plot_heatmap, plot_pca_scatter,
     plot_radar,
@@ -29,36 +30,15 @@ st.set_page_config(
 )
 render_sidebar_navigation()
 
-st.markdown("""
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-html, body, [class*="css"] { font-family: 'Inter', sans-serif !important; }
-.stApp { background-color: #121212; }
-[data-testid="stSidebar"] { background-color: #000; border-right: 1px solid #282828; }
-hr { border-color: #282828; }
-</style>
-""", unsafe_allow_html=True)
-
-# ── Page Header ───────────────────────────────────────────────────────────────
-st.markdown("""
-<div style="margin-bottom: 32px;">
-    <div style="font-size: 13px; color: #1DB954; font-weight: 600;
-                text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px;">
-        Visualisasi
-    </div>
-    <h1 style="font-size: 38px; font-weight: 700; color: #FFFFFF;
-               letter-spacing: -0.04em; margin: 0 0 12px;">
-        Cluster Analytics
-    </h1>
-    <p style="font-size: 16px; color: #B3B3B3; max-width: 700px; line-height: 1.6; margin: 0;">
-        Eksplorasi distribusi klaster dalam ruang fitur audio menggunakan PCA 2D,
-        profil radar, dan heatmap fitur.
-    </p>
-</div>
-""", unsafe_allow_html=True)
+page_header(
+    "Visualisasi",
+    "Cluster Analytics",
+    "Eksplorasi distribusi klaster dalam ruang fitur audio menggunakan PCA 2D, "
+    "profil radar, dan heatmap fitur.",
+)
 
 # ── Algorithm Selector ────────────────────────────────────────────────────────
-sel_col, _, _ = st.columns([2, 2, 2])
+sel_col, _ = st.columns([1, 3])
 with sel_col:
     algo_options = {a: a for a in ALGORITHMS}
     selected_name = st.selectbox(
@@ -78,7 +58,7 @@ with st.spinner("Memuat data dan menghitung PCA..."):
     pca_result = get_pca_coords()
 
 if labels_df is None:
-    st.error(f"⚠️ Data label untuk {algo} tidak tersedia.")
+    st.error(f"Data label untuk {algo} tidak tersedia.")
     st.stop()
 
 labels = labels_df["label"].to_numpy()
@@ -89,7 +69,7 @@ n_noise = int((labels == -1).sum()) if -1 in labels else 0
 # Cluster stats header
 c1, c2, c3 = st.columns(3)
 with c1:
-    st.metric("Algoritma", f"{ALGO_ICON[algo]} {algo}")
+    st.metric("Algoritma", algo)
 with c2:
     st.metric("Jumlah Klaster", n_clusters)
 with c3:
@@ -105,7 +85,7 @@ with c3:
 st.markdown("<br>", unsafe_allow_html=True)
 
 # ── Tabs ──────────────────────────────────────────────────────────────────────
-tab1, tab2, tab3, tab4 = st.tabs(["📍 PCA Scatter", "🕸️ Radar Chart", "🗺️ Heatmap", "🥧 Distribusi"])
+tab1, tab2, tab3, tab4 = st.tabs(["PCA Scatter", "Radar Chart", "Heatmap", "Distribusi"])
 
 # ---- Tab 1: PCA Scatter ----
 with tab1:

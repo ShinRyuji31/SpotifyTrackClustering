@@ -14,11 +14,12 @@ import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
 from utils.data_loader import (
-    ALGO_COLOR, ALGO_DISPLAY, ALGO_ICON, ALGORITHMS,
+    ALGO_COLOR, ALGO_DISPLAY, ALGORITHMS,
     get_best_algo_metrics, load_comparison_per_k, load_comparison_ranking,
     load_dbscan_summary, load_evaluation,
 )
 from utils.navigation import render_sidebar_navigation
+from utils.styles import page_header
 from utils.visualizations import (
     _apply_dark_theme, CLUSTER_COLORS,
     plot_metrics_line, plot_ranking_bar,
@@ -31,40 +32,12 @@ st.set_page_config(
 )
 render_sidebar_navigation()
 
-st.markdown("""
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-html, body, [class*="css"] { font-family: 'Inter', sans-serif !important; }
-.stApp { background-color: #121212; }
-[data-testid="stSidebar"] { background-color: #000; border-right: 1px solid #282828; }
-hr { border-color: #282828; }
-[data-testid="stMetric"] {
-    background: #1E1E1E; border: 1px solid #282828;
-    border-radius: 12px; padding: 16px 20px;
-}
-[data-testid="stMetricLabel"] { color: #B3B3B3 !important; font-size: 11px !important;
-    font-weight: 600 !important; text-transform: uppercase; letter-spacing: 0.08em; }
-[data-testid="stMetricValue"] { color: #FFFFFF !important; font-weight: 700 !important; }
-</style>
-""", unsafe_allow_html=True)
-
-# ── Page Header ───────────────────────────────────────────────────────────────
-st.markdown("""
-<div style="margin-bottom: 32px;">
-    <div style="font-size: 13px; color: #1DB954; font-weight: 600;
-                text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px;">
-        Evaluasi & Perbandingan
-    </div>
-    <h1 style="font-size: 38px; font-weight: 700; color: #FFFFFF;
-               letter-spacing: -0.04em; margin: 0 0 12px;">
-        Model Comparison
-    </h1>
-    <p style="font-size: 16px; color: #B3B3B3; max-width: 700px; line-height: 1.6; margin: 0;">
-        Perbandingan performa keempat algoritma clustering berdasarkan tiga metrik evaluasi.
-        DBSCAN dilaporkan secara terpisah karena metodologi evaluasinya berbeda.
-    </p>
-</div>
-""", unsafe_allow_html=True)
+page_header(
+    "Evaluasi & Perbandingan",
+    "Model Comparison",
+    "Perbandingan performa keempat algoritma clustering berdasarkan tiga metrik evaluasi. "
+    "DBSCAN dilaporkan secara terpisah karena metodologi evaluasinya berbeda.",
+)
 
 # ── Load data ─────────────────────────────────────────────────────────────────
 with st.spinner("Memuat hasil perbandingan..."):
@@ -79,21 +52,16 @@ if ranking_df is not None and "algoritma" in ranking_df.columns:
     best_algo = ranking_df.sort_values("rata_peringkat_total").iloc[0]["algoritma"]
 
 best_color = ALGO_COLOR.get(best_algo, "#1DB954")
-best_icon = ALGO_ICON.get(best_algo, "🏆")
 best_m = algo_metrics.get(best_algo, {})
 
 st.markdown(f"""
-<div style="background: linear-gradient(135deg, #0A2F14 0%, #1A1A1A 100%);
-            border: 1px solid {best_color}44; border-left: 4px solid {best_color};
-            border-radius: 16px; padding: 24px 28px; margin-bottom: 32px;
-            display: flex; align-items: center; gap: 20px;">
-    <div style="font-size: 48px;">{best_icon}</div>
-    <div>
+<div style="background:#181818;border:1px solid #282828;border-left:3px solid {best_color};
+            border-radius:10px;padding:20px 24px;margin-bottom:28px;">
         <div style="font-size: 11px; color: {best_color}; font-weight: 700;
                     text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 6px;">
-            🏆 Algoritma Terbaik
+            Algoritma Terbaik
         </div>
-        <div style="font-size: 32px; font-weight: 800; color: #FFFFFF;
+        <div style="font-size: 28px; font-weight: 700; color: #FFFFFF;
                     letter-spacing: -0.03em; margin-bottom: 6px;">
             {best_algo}
         </div>
@@ -101,7 +69,6 @@ st.markdown(f"""
             {ALGO_DISPLAY.get(best_algo, '')} · {best_m.get('n_clusters', '—')} klaster ·
             Silhouette: <strong style="color: {best_color};">{best_m.get('silhouette', '—')}</strong>
         </div>
-    </div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -123,7 +90,7 @@ for algo in COMPARED_ALGOS:
         continue
     rank = m.get("rank", "—")
     table_rows.append({
-        "Algoritma": f"{ALGO_ICON[algo]} {algo}",
+        "Algoritma": algo,
         "K Terbaik": m.get("n_clusters", "—"),
         "Silhouette ↑": m.get("silhouette", np.nan),
         "Davies-Bouldin ↓": m.get("davies_bouldin", np.nan),
@@ -152,7 +119,7 @@ st.markdown("""
 <div style="background: #1A1515; border: 1px solid #FF4F4F44; border-left: 4px solid #FF4F4F;
             border-radius: 16px; padding: 20px 24px; margin-bottom: 24px;">
     <div style="font-size: 11px; color: #FF4F4F; font-weight: 700; text-transform: uppercase;
-                letter-spacing: 0.1em; margin-bottom: 8px;">🔍 DBSCAN — Dilaporkan Terpisah</div>
+                letter-spacing: 0.1em; margin-bottom: 8px;">DBSCAN — Dilaporkan Terpisah</div>
     <div style="font-size: 13px; color: #B3B3B3; line-height: 1.6;">
         DBSCAN tidak dapat dibandingkan secara langsung karena:
         <ul style="margin: 8px 0; padding-left: 20px; color: #B3B3B3;">
@@ -165,7 +132,7 @@ st.markdown("""
 
 d1, d2, d3, d4, d5 = st.columns(5)
 with d1:
-    st.metric("Algoritma", "🔍 DBSCAN")
+    st.metric("Algoritma", "DBSCAN")
 with d2:
     st.metric("eps", "1.4")
 with d3:
@@ -196,7 +163,7 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-chart_tab1, chart_tab2, chart_tab3 = st.tabs(["🏆 Peringkat Akhir", "📈 Metrik per K", "📊 Perbandingan Bar"])
+chart_tab1, chart_tab2, chart_tab3 = st.tabs(["Peringkat Akhir", "Metrik per K", "Perbandingan Bar"])
 
 # ── Tab 1: Final Rankings ──
 with chart_tab1:
@@ -208,7 +175,7 @@ with chart_tab1:
         st.markdown("""
         <div style="background:#1E1E1E;border:1px solid #282828;border-radius:12px;padding:16px;margin-top:8px;">
             <div style="font-size:13px;font-weight:700;color:#FFFFFF;margin-bottom:8px;">
-                📐 Metodologi Peringkat
+                Metodologi Peringkat
             </div>
             <div style="font-size:13px;color:#B3B3B3;line-height:1.7;">
                 Peringkat dihitung dengan membandingkan K-Means, GMM (full covariance),
@@ -232,9 +199,7 @@ with chart_tab1:
 
             display_rank = ranking_df.copy()
             if "algoritma" in display_rank.columns:
-                display_rank["algoritma"] = display_rank["algoritma"].apply(
-                    lambda x: f"{ALGO_ICON.get(x, '📊')} {x}"
-                )
+                display_rank["algoritma"] = display_rank["algoritma"].astype(str)
             st.dataframe(display_rank, use_container_width=True, hide_index=True)
     else:
         st.warning("Data perbandingan peringkat tidak tersedia.")
@@ -251,7 +216,7 @@ with chart_tab2:
     algo_for_line = st.selectbox(
         "Pilih algoritma",
         options=ALGORITHMS,
-        format_func=lambda a: f"{ALGO_ICON[a]} {a}",
+        format_func=lambda a: a,
         key="line_algo_sel",
     )
 
@@ -340,7 +305,7 @@ st.markdown("<br>", unsafe_allow_html=True)
 st.markdown("<hr>", unsafe_allow_html=True)
 
 # ── Methodology Notes ─────────────────────────────────────────────────────────
-with st.expander("📋 Catatan Metodologi & Metrik"):
+with st.expander("Catatan Metodologi & Metrik"):
     st.markdown("""
     ### Metrik Evaluasi
 

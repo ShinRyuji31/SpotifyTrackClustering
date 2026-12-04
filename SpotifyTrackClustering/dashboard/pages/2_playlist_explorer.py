@@ -12,12 +12,13 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 from utils.data_loader import (
-    ALGO_COLOR, ALGO_DISPLAY, ALGO_ICON, ALGORITHMS, FEATURES,
+    ALGO_COLOR, ALGO_DISPLAY, ALGORITHMS, FEATURES,
     format_duration, get_tracks_with_labels, load_cluster_profile,
     load_interpretasi, load_dataset_scaled,
 )
 from utils.navigation import render_sidebar_navigation
 from utils.playlist_export import playlist_export_csv_bytes, playlist_export_filename
+from utils.styles import page_header
 
 st.set_page_config(
     page_title="Playlist Explorer — Music Clusters",
@@ -26,37 +27,12 @@ st.set_page_config(
 )
 render_sidebar_navigation()
 
-# CSS injection
-st.markdown("""
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-html, body, [class*="css"] { font-family: 'Inter', sans-serif !important; }
-.stApp { background-color: #121212; }
-[data-testid="stSidebar"] { background-color: #000; border-right: 1px solid #282828; }
-hr { border-color: #282828; }
-[data-testid="stTabs"] [role="tab"] { color: #B3B3B3; font-weight: 600; }
-[data-testid="stTabs"] [aria-selected="true"] { color: #FFFFFF !important; }
-div[data-testid="stDataFrame"] table { font-size: 13px !important; }
-</style>
-""", unsafe_allow_html=True)
-
-# ── Page Header ───────────────────────────────────────────────────────────────
-st.markdown("""
-<div style="margin-bottom: 32px;">
-    <div style="font-size: 13px; color: #1DB954; font-weight: 600;
-                text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px;">
-        Eksplorasi Musik
-    </div>
-    <h1 style="font-size: 38px; font-weight: 700; color: #FFFFFF;
-               letter-spacing: -0.04em; margin: 0 0 12px;">
-        Playlist Explorer
-    </h1>
-    <p style="font-size: 16px; color: #B3B3B3; max-width: 700px; line-height: 1.6; margin: 0;">
-        Jelajahi koleksi playlist dari setiap algoritma clustering. Setiap klaster
-        merepresentasikan sebuah playlist dengan karakteristik audio yang unik.
-    </p>
-</div>
-""", unsafe_allow_html=True)
+page_header(
+    "Eksplorasi Musik",
+    "Playlist Explorer",
+    "Jelajahi koleksi playlist dari setiap algoritma clustering. Setiap klaster "
+    "merepresentasikan sebuah playlist dengan karakteristik audio yang unik.",
+)
 
 # ── Interpretasi K-Means (best algo) ─────────────────────────────────────────
 interpretasi_df = load_interpretasi()
@@ -64,34 +40,33 @@ interpretasi_df = load_interpretasi()
 # ── Cluster interpretation mapping from interpretasi.py ──────────────────────
 # From actual interpretasi.py output (K-Means K=6)
 KMEANS_INTERP = {
-    0: {"name": "Rap & Dance Floor", "emoji": "🎤",
+    0: {"name": "Rap & Dance Floor",
         "ciri": "speechiness +1.55 (kuat); danceability +0.85",
         "bpm": 117, "energy": 0.65, "valence": 0.60, "dance": 0.71, "acoustic": 0.33},
-    1: {"name": "Energik & Elektronik", "emoji": "⚡",
+    1: {"name": "Energik & Elektronik",
         "ciri": "energy +0.95; loudness +0.83; acousticness -0.77",
         "bpm": 142, "energy": 0.88, "valence": 0.39, "dance": 0.44, "acoustic": 0.07},
-    2: {"name": "Tenang Instrumental", "emoji": "🌙",
+    2: {"name": "Tenang Instrumental",
         "ciri": "loudness -1.70 (kuat); energy -1.61 (kuat); instrumentalness +1.58 (kuat)",
         "bpm": 103, "energy": 0.22, "valence": 0.19, "dance": 0.36, "acoustic": 0.82},
-    3: {"name": "Akustik Santai", "emoji": "🌿",
+    3: {"name": "Akustik Santai",
         "ciri": "energy -0.93; acousticness +0.93; speechiness -0.71",
         "bpm": 115, "energy": 0.40, "valence": 0.41, "dance": 0.52, "acoustic": 0.64},
-    4: {"name": "Pop Ceria", "emoji": "😊",
+    4: {"name": "Pop Ceria",
         "ciri": "valence +0.83; danceability +0.56; speechiness -0.52",
         "bpm": 120, "energy": 0.74, "valence": 0.69, "dance": 0.66, "acoustic": 0.20},
-    5: {"name": "Instrumental Panjang", "emoji": "🎹",
+    5: {"name": "Instrumental Panjang",
         "ciri": "instrumentalness +1.65 (kuat); duration_ms +0.80",
         "bpm": 127, "energy": 0.75, "valence": 0.36, "dance": 0.61, "acoustic": 0.09},
 }
 
 # Generic names for other algorithms
-def _generic_playlist_name(algo: str, cluster_id: int, profile_df: pd.DataFrame) -> tuple[str, str]:
-    """Return (emoji, name) for a given cluster based on feature profile."""
-    emoji_pool = ["🎵", "🔥", "🌊", "🌙", "⚡", "🌿", "💃", "🎸", "🎹", "🎺"]
+def _generic_playlist_name(algo: str, cluster_id: int, profile_df: pd.DataFrame) -> str:
+    """Return a descriptive name for a cluster based on its feature profile."""
     if profile_df is None or cluster_id == -1:
-        return "🔇", f"Noise Cluster"
+        return "Noise Cluster"
     if profile_df.empty:
-        return emoji_pool[cluster_id % len(emoji_pool)], f"Playlist {cluster_id}"
+        return f"Playlist {cluster_id}"
 
     if "klaster" in profile_df.columns:
         row = profile_df[profile_df["klaster"] == cluster_id]
@@ -99,7 +74,7 @@ def _generic_playlist_name(algo: str, cluster_id: int, profile_df: pd.DataFrame)
         row = profile_df.iloc[[cluster_id]] if cluster_id < len(profile_df) else pd.DataFrame()
 
     if row.empty:
-        return emoji_pool[cluster_id % len(emoji_pool)], f"Playlist {cluster_id}"
+        return f"Playlist {cluster_id}"
 
     r = row.iloc[0]
     tags = []
@@ -120,7 +95,7 @@ def _generic_playlist_name(algo: str, cluster_id: int, profile_df: pd.DataFrame)
     if speech > 0.8: tags.append("Rap")
 
     name = " · ".join(tags[:2]) if tags else f"Klaster {cluster_id}"
-    return emoji_pool[cluster_id % len(emoji_pool)], name
+    return name
 
 
 # ── Algorithm Tabs ────────────────────────────────────────────────────────────
@@ -146,7 +121,7 @@ for tab_idx, (tab, algo) in enumerate(zip(tabs, ALGORITHMS)):
             profile_df = load_cluster_profile(algo)
 
         if tracks_df is None or tracks_df.empty:
-            st.warning(f"⚠️ Data untuk {algo} tidak tersedia.")
+            st.warning(f"Data untuk {algo} tidak tersedia.")
             continue
 
         # Get unique clusters
@@ -167,7 +142,7 @@ for tab_idx, (tab, algo) in enumerate(zip(tabs, ALGORITHMS)):
         </div>
         """, unsafe_allow_html=True)
 
-        cards_per_row = 3
+        cards_per_row = 4
         clusters_to_show = [c for c in unique_clusters if c != -1]
         # Add noise cluster last if present
         if -1 in unique_clusters:
@@ -186,7 +161,6 @@ for tab_idx, (tab, algo) in enumerate(zip(tabs, ALGORITHMS)):
                 # Get name
                 if algo == "K-Means" and cluster_id in KMEANS_INTERP:
                     interp = KMEANS_INTERP[cluster_id]
-                    emoji = interp["emoji"]
                     pl_name = interp["name"]
                     ciri = interp["ciri"]
                     bpm_avg = interp["bpm"]
@@ -194,11 +168,11 @@ for tab_idx, (tab, algo) in enumerate(zip(tabs, ALGORITHMS)):
                     valence_avg = interp["valence"]
                     dance_avg = interp["dance"]
                 elif is_noise:
-                    emoji, pl_name = "🔇", "Noise / Outlier"
+                    pl_name = "Noise / Outlier"
                     ciri = f"Titik data outlier, eps={1.4}, min_samples=20"
                     bpm_avg = energy_avg = valence_avg = dance_avg = None
                 else:
-                    emoji, pl_name = _generic_playlist_name(algo, cluster_id, profile_df)
+                    pl_name = _generic_playlist_name(algo, cluster_id, profile_df)
                     ciri = ""
                     # Compute from actual tracks
                     bpm_avg = cluster_tracks["tempo"].mean() if "tempo" in cluster_tracks.columns else None
@@ -225,25 +199,19 @@ for tab_idx, (tab, algo) in enumerate(zip(tabs, ALGORITHMS)):
                 with card_cols[col_idx]:
                     card_html = f"""
                     <div style="background:{card_color};border:1px solid {border_color}44;
-                                border-top:3px solid {border_color};border-radius:16px;
-                                padding:20px;margin-bottom:12px;">
-                        <div style="font-size:28px;margin-bottom:8px;">{emoji}</div>
-                        <div style="font-size:15px;font-weight:700;color:#FFFFFF;margin-bottom:4px;">
+                                border-top:2px solid {border_color};border-radius:10px;
+                                padding:18px;margin-bottom:12px;min-height:180px;">
+                        <div style="font-size:15px;font-weight:700;color:#FFFFFF;margin-bottom:6px;">
                             {pl_name}
                         </div>
                         <div style="font-size:10px;color:{border_color};font-weight:600;
                                     text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px;">
                             {algo} · {badge_label}
                         </div>
-                        {description_html}<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
-                            <span style="background:#121212;border-radius:20px;padding:3px 8px;
-                                         font-size:10px;color:#B3B3B3;">🎵 {n_tracks_in_cluster:,}</span>
-                            <span style="background:#121212;border-radius:20px;padding:3px 8px;
-                                         font-size:10px;color:#B3B3B3;">🥁 {bpm_str} BPM</span>
-                            <span style="background:#121212;border-radius:20px;padding:3px 8px;
-                                         font-size:10px;color:#B3B3B3;">⚡ {energy_str}</span>
-                            <span style="background:#121212;border-radius:20px;padding:3px 8px;
-                                         font-size:10px;color:#B3B3B3;">😊 {valence_str}</span>
+                        {description_html}
+                        <div style="font-size:12px;color:#A7A7A7;line-height:1.8;">
+                            {n_tracks_in_cluster:,} tracks · {bpm_str} BPM<br>
+                            Energy {energy_str} · Valence {valence_str}
                         </div>
                     </div>
                     """
@@ -261,8 +229,8 @@ for tab_idx, (tab, algo) in enumerate(zip(tabs, ALGORITHMS)):
 
         # Cluster selector
         cluster_options = {
-            (f"🔇 Noise (-1)" if c == -1 else
-             (f"{KMEANS_INTERP[c]['emoji']} Klaster {c}: {KMEANS_INTERP[c]['name']}" if algo == "K-Means" and c in KMEANS_INTERP
+            (f"Noise (-1)" if c == -1 else
+             (f"Klaster {c}: {KMEANS_INTERP[c]['name']}" if algo == "K-Means" and c in KMEANS_INTERP
               else f"Klaster {c}")): c
             for c in clusters_to_show
         }
@@ -323,11 +291,11 @@ for tab_idx, (tab, algo) in enumerate(zip(tabs, ALGORITHMS)):
         # Playlist header
         if algo == "K-Means" and selected_cluster in KMEANS_INTERP:
             pl_info = KMEANS_INTERP[selected_cluster]
-            pl_display = f"{pl_info['emoji']} {pl_info['name']}"
+            pl_display = pl_info["name"]
         elif selected_cluster == -1:
-            pl_display = "🔇 Noise / Outlier"
+            pl_display = "Noise / Outlier"
         else:
-            pl_display = f"🎵 Klaster {selected_cluster}"
+            pl_display = f"Klaster {selected_cluster}"
 
         # Stat row
         sc1, sc2, sc3, sc4 = st.columns(4)
@@ -355,8 +323,7 @@ for tab_idx, (tab, algo) in enumerate(zip(tabs, ALGORITHMS)):
 
         # Tracklist header
         st.markdown("""
-        <div style="display:grid;grid-template-columns:28px 1fr 160px 100px 80px 60px;
-                    gap:8px;padding:8px 12px;font-size:11px;color:#B3B3B3;font-weight:600;
+        <div class="track-row-grid" style="padding:8px 12px;font-size:11px;color:#B3B3B3;font-weight:600;
                     text-transform:uppercase;letter-spacing:0.08em;border-bottom:1px solid #282828;
                     margin-bottom:4px;">
             <div>#</div>
@@ -385,16 +352,15 @@ for tab_idx, (tab, algo) in enumerate(zip(tabs, ALGORITHMS)):
             row_bg = "#1A1A1A" if idx % 2 == 0 else "transparent"
 
             st.markdown(f"""
-            <div style="display:grid;grid-template-columns:28px 1fr 160px 100px 80px 60px;
-                        gap:8px;padding:10px 12px;border-radius:8px;
+            <div class="track-row-grid" style="padding:10px 12px;border-radius:8px;
                         background:{row_bg};align-items:center;">
                 <div style="font-size:12px;color:#555;font-weight:600;">{idx+1}</div>
                 <div>
                     <div style="font-size:14px;font-weight:600;color:#FFFFFF;
                                 white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-                                max-width:280px;" title="{track_name}">{track_name}</div>
+                                max-width:100%;" title="{track_name}">{track_name}</div>
                     <div style="font-size:12px;color:#B3B3B3;white-space:nowrap;overflow:hidden;
-                                text-overflow:ellipsis;max-width:280px;" title="{album}">{album}</div>
+                                text-overflow:ellipsis;max-width:100%;" title="{album}">{album}</div>
                 </div>
                 <div style="font-size:13px;color:#B3B3B3;white-space:nowrap;overflow:hidden;
                             text-overflow:ellipsis;" title="{artists}">{artists[:25]}{"..." if len(artists) > 25 else ""}</div>

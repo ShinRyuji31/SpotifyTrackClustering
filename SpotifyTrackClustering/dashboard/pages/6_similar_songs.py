@@ -28,14 +28,6 @@ st.set_page_config(
 )
 render_sidebar_navigation()
 
-st.markdown("""
-<style>
-.stApp { background-color: #121212; }
-[data-testid="stSidebar"] { background-color: #000; border-right: 1px solid #282828; }
-hr { border-color: #282828; }
-</style>
-""", unsafe_allow_html=True)
-
 st.title("Similar Songs")
 st.markdown(
     "Choose a track from the existing dataset to find songs with the closest "

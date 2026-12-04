@@ -24,6 +24,7 @@ from utils.cluster_prediction import (
     validate_prediction_input,
 )
 from utils.navigation import render_sidebar_navigation
+from utils.styles import page_header
 
 st.set_page_config(
     page_title="Cluster Prediction — Music Clusters",
@@ -32,42 +33,17 @@ st.set_page_config(
 )
 render_sidebar_navigation()
 
-st.markdown("""
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-html, body, [class*="css"] { font-family: 'Inter', sans-serif !important; }
-.stApp { background-color: #121212; }
-[data-testid="stSidebar"] { background-color: #000; border-right: 1px solid #282828; }
-hr { border-color: #282828; }
-.prediction-card {
-    background: linear-gradient(135deg, #17351f 0%, #1E1E1E 72%);
-    border: 1px solid #1DB95466;
-    border-left: 5px solid #1DB954;
-    border-radius: 16px;
-    padding: 24px;
-    margin: 12px 0 20px;
-}
-</style>
-""", unsafe_allow_html=True)
-
 if "prediction_result" not in st.session_state:
     st.session_state["prediction_result"] = None
 if "predicted_songs" not in st.session_state:
     st.session_state["predicted_songs"] = []
 
-st.markdown("""
-<div style="margin-bottom:28px;">
-  <div style="font-size:13px;color:#1DB954;font-weight:600;text-transform:uppercase;
-              letter-spacing:.1em;margin-bottom:8px;">K-Means · K=6</div>
-  <h1 style="font-size:42px;font-weight:800;color:#FFFFFF;letter-spacing:-.04em;margin:0 0 12px;">
-    Cluster Prediction
-  </h1>
-  <p style="font-size:16px;color:#B3B3B3;max-width:760px;line-height:1.6;margin:0;">
-    Enter a song's original audio features to find its closest existing K-Means cluster.
-    Values are transformed with the fitted training pipeline; no model is retrained.
-  </p>
-</div>
-""", unsafe_allow_html=True)
+page_header(
+    "K-Means · K=6",
+    "Cluster Prediction",
+    "Enter a song's original audio features to find its closest existing K-Means cluster. "
+    "Values are transformed with the fitted training pipeline; no model is retrained.",
+)
 
 model, pipeline = load_kmeans_predictor()
 interpretations, profiles, raw_means = load_cluster_context()
