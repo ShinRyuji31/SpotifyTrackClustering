@@ -17,10 +17,10 @@ PALETTE = {
 }
 
 
-def inject_styles() -> None:
+def inject_styles(extra_css: str = "") -> None:
     css_path = Path(__file__).resolve().parent.parent / "assets" / "styles.css"
     css = css_path.read_text(encoding="utf-8")
-    st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
+    st.markdown(f"<style>{css}\n{extra_css}</style>", unsafe_allow_html=True)
 
 
 def page_header(kicker: str, title: str, description: str) -> None:

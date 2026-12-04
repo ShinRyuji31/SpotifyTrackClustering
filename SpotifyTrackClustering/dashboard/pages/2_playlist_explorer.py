@@ -142,80 +142,69 @@ for tab_idx, (tab, algo) in enumerate(zip(tabs, ALGORITHMS)):
         </div>
         """, unsafe_allow_html=True)
 
-        cards_per_row = 4
         clusters_to_show = [c for c in unique_clusters if c != -1]
         # Add noise cluster last if present
         if -1 in unique_clusters:
             clusters_to_show.append(-1)
 
-        # Build card rows
-        for row_start in range(0, len(clusters_to_show), cards_per_row):
-            row_clusters = clusters_to_show[row_start:row_start + cards_per_row]
-            card_cols = st.columns(cards_per_row)
+        playlist_cards = []
+        for cluster_id in clusters_to_show:
+            cluster_tracks = tracks_df[tracks_df["label"] == cluster_id]
+            n_tracks_in_cluster = len(cluster_tracks)
+            is_noise = cluster_id == -1
 
-            for col_idx, cluster_id in enumerate(row_clusters):
-                cluster_tracks = tracks_df[tracks_df["label"] == cluster_id]
-                n_tracks_in_cluster = len(cluster_tracks)
-                is_noise = cluster_id == -1
+            if algo == "K-Means" and cluster_id in KMEANS_INTERP:
+                interp = KMEANS_INTERP[cluster_id]
+                pl_name = interp["name"]
+                ciri = interp["ciri"]
+                bpm_avg = interp["bpm"]
+                energy_avg = interp["energy"]
+                valence_avg = interp["valence"]
+                dance_avg = interp["dance"]
+            elif is_noise:
+                pl_name = "Noise / Outlier"
+                ciri = f"Titik data outlier, eps={1.4}, min_samples=20"
+                bpm_avg = energy_avg = valence_avg = dance_avg = None
+            else:
+                pl_name = _generic_playlist_name(algo, cluster_id, profile_df)
+                ciri = ""
+                bpm_avg = cluster_tracks["tempo"].mean() if "tempo" in cluster_tracks.columns else None
+                energy_avg = cluster_tracks["energy"].mean() if "energy" in cluster_tracks.columns else None
+                valence_avg = cluster_tracks["valence"].mean() if "valence" in cluster_tracks.columns else None
+                dance_avg = cluster_tracks["danceability"].mean() if "danceability" in cluster_tracks.columns else None
 
-                # Get name
-                if algo == "K-Means" and cluster_id in KMEANS_INTERP:
-                    interp = KMEANS_INTERP[cluster_id]
-                    pl_name = interp["name"]
-                    ciri = interp["ciri"]
-                    bpm_avg = interp["bpm"]
-                    energy_avg = interp["energy"]
-                    valence_avg = interp["valence"]
-                    dance_avg = interp["dance"]
-                elif is_noise:
-                    pl_name = "Noise / Outlier"
-                    ciri = f"Titik data outlier, eps={1.4}, min_samples=20"
-                    bpm_avg = energy_avg = valence_avg = dance_avg = None
-                else:
-                    pl_name = _generic_playlist_name(algo, cluster_id, profile_df)
-                    ciri = ""
-                    # Compute from actual tracks
-                    bpm_avg = cluster_tracks["tempo"].mean() if "tempo" in cluster_tracks.columns else None
-                    energy_avg = cluster_tracks["energy"].mean() if "energy" in cluster_tracks.columns else None
-                    valence_avg = cluster_tracks["valence"].mean() if "valence" in cluster_tracks.columns else None
-                    dance_avg = cluster_tracks["danceability"].mean() if "danceability" in cluster_tracks.columns else None
+            border_color = "#555555" if is_noise else color
+            card_color = "#1A1A1A" if is_noise else "#1E1E1E"
 
-                border_color = "#555555" if is_noise else color
-                card_color = "#1A1A1A" if is_noise else "#1E1E1E"
+            bpm_str = f"{bpm_avg:.0f}" if bpm_avg is not None else "—"
+            energy_str = f"{energy_avg:.0%}" if energy_avg is not None else "—"
+            valence_str = f"{valence_avg:.0%}" if valence_avg is not None else "—"
+            badge_label = "Noise (-1)" if is_noise else f"Klaster {cluster_id}"
+            description_html = (
+                f'<div class="cluster-playlist-description">{ciri[:80]}'
+                f'{"..." if len(ciri) > 80 else ""}</div>'
+                if ciri else ""
+            )
 
-                bpm_str = f"{bpm_avg:.0f}" if bpm_avg is not None else "—"
-                energy_str = f"{energy_avg:.0%}" if energy_avg is not None else "—"
-                valence_str = f"{valence_avg:.0%}" if valence_avg is not None else "—"
-                dance_str = f"{dance_avg:.0%}" if dance_avg is not None else "—"
-                badge_label = f"Noise (-1)" if is_noise else f"Klaster {cluster_id}"
-                description_html = (
-                    "<div style='font-size:11px;color:#888;margin-bottom:10px;line-height:1.5;'>"
-                    + ciri[:80]
-                    + ("..." if len(ciri) > 80 else "")
-                    + "</div>"
-                    if ciri else ""
-                )
-
-                with card_cols[col_idx]:
-                    card_html = f"""
-                    <div style="background:{card_color};border:1px solid {border_color}44;
-                                border-top:2px solid {border_color};border-radius:10px;
-                                padding:18px;margin-bottom:12px;min-height:180px;">
-                        <div style="font-size:15px;font-weight:700;color:#FFFFFF;margin-bottom:6px;">
-                            {pl_name}
-                        </div>
-                        <div style="font-size:10px;color:{border_color};font-weight:600;
-                                    text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px;">
-                            {algo} · {badge_label}
-                        </div>
-                        {description_html}
-                        <div style="font-size:12px;color:#A7A7A7;line-height:1.8;">
-                            {n_tracks_in_cluster:,} tracks · {bpm_str} BPM<br>
-                            Energy {energy_str} · Valence {valence_str}
-                        </div>
-                    </div>
-                    """
-                    st.markdown(card_html, unsafe_allow_html=True)
+            playlist_cards.append(
+                f'<article class="cluster-playlist-card" '
+                f'style="background:{card_color};border-color:{border_color}44;'
+                f'border-top:2px solid {border_color};">'
+                f'<div style="font-size:15px;font-weight:700;color:#FFFFFF;margin-bottom:6px;">'
+                f'{pl_name}</div>'
+                f'<div style="font-size:10px;color:{border_color};font-weight:600;'
+                f'text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px;">'
+                f'{algo} · {badge_label}</div>{description_html}'
+                f'<div class="cluster-playlist-stats" '
+                f'style="font-size:12px;color:#A7A7A7;line-height:1.8;">'
+                f'{n_tracks_in_cluster:,} tracks · {bpm_str} BPM<br>'
+                f'Energy {energy_str} · Valence {valence_str}</div></article>'
+            )
+        playlist_cards_html = "\n".join(playlist_cards)
+        st.markdown(
+            f'<div class="cluster-playlist-grid">{playlist_cards_html}</div>',
+            unsafe_allow_html=True,
+        )
 
         st.markdown("<hr>", unsafe_allow_html=True)
 

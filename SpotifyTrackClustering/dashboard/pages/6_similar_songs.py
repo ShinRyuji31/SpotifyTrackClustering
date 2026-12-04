@@ -20,6 +20,7 @@ from utils.similar_songs import (
     load_similarity_index,
 )
 from utils.navigation import render_sidebar_navigation
+from utils.styles import page_header
 
 st.set_page_config(
     page_title="Similar Songs — Music Clusters",
@@ -28,11 +29,12 @@ st.set_page_config(
 )
 render_sidebar_navigation()
 
-st.title("Similar Songs")
-st.markdown(
+page_header(
+    "Rekomendasi Musik",
+    "Similar Songs",
     "Choose a track from the existing dataset to find songs with the closest "
     "10-feature audio profile. Recommendations use Euclidean distance after the "
-    "saved training preprocessing pipeline; they do not measure genre or lyric similarity."
+    "saved training preprocessing pipeline; they do not measure genre or lyric similarity.",
 )
 
 tracks, transformed_features, excluded_rows = load_similarity_index()

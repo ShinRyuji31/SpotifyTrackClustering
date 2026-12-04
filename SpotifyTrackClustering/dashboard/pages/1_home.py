@@ -109,8 +109,8 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-cols = st.columns(4)
-for i, algo in enumerate(ALGORITHMS):
+algorithm_cards = []
+for algo in ALGORITHMS:
     m = algo_metrics.get(algo, {})
     color = ALGO_COLOR[algo]
     n_clust = m.get("n_clusters", "—")
@@ -119,41 +119,37 @@ for i, algo in enumerate(ALGORITHMS):
     is_best = rank == 1
     border = f"2px solid {color}" if is_best else "1px solid #282828"
 
-    with cols[i]:
-        rank_badge = '<span aria-hidden="true"></span>'
-        if rank:
-            rank_badge = f'<span style="background:{color};color:#000;padding:2px 10px;border-radius:500px;font-size:10px;font-weight:700;">#{rank}</span>'
+    rank_badge = '<span aria-hidden="true"></span>'
+    if rank:
+        rank_badge = f'<span style="background:{color};color:#000;padding:2px 10px;border-radius:500px;font-size:10px;font-weight:700;">#{rank}</span>'
 
-        sil_str = f"{sil:.4f}" if sil is not None else "—"
-        noise_str = ""
-        if algo == "DBSCAN":
-            n_noise = m.get("n_noise", 0)
-            noise_pct = round(100 * n_noise / 10000, 1)
-            noise_str = f'<div style="font-size:11px;color:#FF4F4F;margin-top:4px;">Noise: {n_noise} lagu ({noise_pct}%)</div>'
+    sil_str = f"{sil:.4f}" if sil is not None else "—"
+    noise_str = ""
+    if algo == "DBSCAN":
+        n_noise = m.get("n_noise", 0)
+        noise_pct = round(100 * n_noise / 10000, 1)
+        noise_str = f'<div style="font-size:11px;color:#FF4F4F;margin-top:4px;">Noise: {n_noise} lagu ({noise_pct}%)</div>'
 
-        dbscan_note = ""
-        if algo == "DBSCAN":
-            dbscan_note = '<div style="font-size:10px;color:#666;margin-top:6px;">Dilaporkan terpisah</div>'
+    dbscan_note = ""
+    if algo == "DBSCAN":
+        dbscan_note = '<div style="font-size:10px;color:#666;margin-top:6px;">Dilaporkan terpisah</div>'
 
-        st.markdown(f"""
-        <div style="background:#1E1E1E;border:{border};border-radius:16px;padding:20px;
-                    min-height:160px;transition:all 0.2s;">
-            <div style="display:flex;align-items:center;justify-content:flex-end;margin-bottom:12px;">
-                {rank_badge}
-            </div>
-            <div style="font-size:16px;font-weight:700;color:#FFFFFF;margin-bottom:4px;">{algo}</div>
-            <div style="font-size:11px;color:{color};font-weight:600;text-transform:uppercase;
-                        letter-spacing:0.08em;margin-bottom:12px;">{ALGO_DISPLAY[algo]}</div>
-            <div style="font-size:13px;color:#B3B3B3;">
-                <span style="color:#FFFFFF;font-weight:600;">{n_clust}</span> klaster
-            </div>
-            <div style="font-size:13px;color:#B3B3B3;">
-                Silhouette: <span style="color:#FFFFFF;font-weight:600;">{sil_str}</span>
-            </div>
-            {noise_str}
-            {dbscan_note}
-        </div>
-        """, unsafe_allow_html=True)
+    algorithm_cards.append(
+        f'<article class="algorithm-card" style="border:{border};">'
+        f'<div class="algorithm-card-rank">{rank_badge}</div>'
+        f'<div style="font-size:16px;font-weight:700;color:#FFFFFF;margin-bottom:4px;">{algo}</div>'
+        f'<div style="font-size:11px;color:{color};font-weight:600;text-transform:uppercase;'
+        f'letter-spacing:0.08em;">{ALGO_DISPLAY[algo]}</div>'
+        f'<div class="algorithm-card-details" style="font-size:13px;color:#B3B3B3;">'
+        f'<div><span style="color:#FFFFFF;font-weight:600;">{n_clust}</span> klaster</div>'
+        f'<div>Silhouette: <span style="color:#FFFFFF;font-weight:600;">{sil_str}</span></div>'
+        f'{noise_str}{dbscan_note}</div></article>'
+    )
+algorithm_cards_html = "\n".join(algorithm_cards)
+st.markdown(
+    f'<div class="algorithm-grid">{algorithm_cards_html}</div>',
+    unsafe_allow_html=True,
+)
 
 st.markdown("<br>", unsafe_allow_html=True)
 st.markdown("<hr>", unsafe_allow_html=True)
@@ -178,16 +174,19 @@ features_info = [
     ("Duration", "Durasi lagu dalam milidetik"),
 ]
 
-f_cols = st.columns(5)
-for i, (name, desc) in enumerate(features_info):
-    with f_cols[i % 5]:
-        st.markdown(f"""
-        <div style="background:#181818;border:1px solid #282828;border-radius:10px;
-                    padding:16px;margin-bottom:12px;min-height:98px;">
+feature_cards = "\n".join(
+    f"""
+        <article class="feature-card">
             <div style="font-size:13px;font-weight:700;color:#FFFFFF;margin-bottom:4px;">{name}</div>
             <div style="font-size:11px;color:#B3B3B3;line-height:1.4;">{desc}</div>
-        </div>
-        """, unsafe_allow_html=True)
+        </article>
+    """.strip()
+    for name, desc in features_info
+)
+st.markdown(
+    f'<div class="feature-grid">{feature_cards}</div>',
+    unsafe_allow_html=True,
+)
 
 st.markdown("<br>", unsafe_allow_html=True)
 st.markdown("<hr>", unsafe_allow_html=True)
@@ -220,26 +219,28 @@ KMEANS_PLAYLISTS = [
      "tracks": 1214, "bpm": 127, "energy": 0.75, "valence": 0.36, "dance": 0.61, "color": "#00E5FF"},
 ]
 
-pl_cols = st.columns(3)
-for i, pl in enumerate(KMEANS_PLAYLISTS):
-    with pl_cols[i % 3]:
-        st.markdown(f"""
-        <div style="background:#1E1E1E;border:1px solid #282828;border-radius:16px;
-                    padding:20px;margin-bottom:16px;transition:all 0.2s;
-                    border-top: 3px solid {pl['color']};">
+playlist_cards = []
+for pl in KMEANS_PLAYLISTS:
+    playlist_cards.append(f"""
+        <article class="playlist-preview-card" style="border-top:3px solid {pl['color']};">
             <div style="font-size:16px;font-weight:700;color:#FFFFFF;margin-bottom:4px;">
                 {pl['name']}
             </div>
             <div style="font-size:11px;font-weight:600;color:#1DB954;text-transform:uppercase;
                         letter-spacing:0.08em;margin-bottom:12px;">K-Means · Klaster {pl['id']}</div>
             <div style="font-size:12px;color:#B3B3B3;margin-bottom:12px;">{pl['desc']}</div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <div class="playlist-preview-stats" style="display:flex;gap:8px;flex-wrap:wrap;">
                 <span style="font-size:11px;color:#A7A7A7;">{pl['bpm']} BPM</span>
                 <span style="font-size:11px;color:#A7A7A7;">Energy {pl['energy']:.0%}</span>
                 <span style="font-size:11px;color:#A7A7A7;">{pl['tracks']:,} lagu</span>
             </div>
-        </div>
-        """, unsafe_allow_html=True)
+        </article>
+    """.strip())
+playlist_cards_html = "\n".join(playlist_cards)
+st.markdown(
+    f'<div class="playlist-preview-grid">{playlist_cards_html}</div>',
+    unsafe_allow_html=True,
+)
 
 st.markdown("""
 <div style="text-align:center;margin-top:8px;">

@@ -325,21 +325,22 @@ for column, (value, label) in zip((col1, col2, col3), metrics):
         )
 
 st.markdown('<div class="section-title">Clustering algorithms</div>', unsafe_allow_html=True)
-algo_cols = st.columns(4)
 algorithms = [
     ("K-Means", "Partition-based"),
     ("Gaussian Mixture Model", "Probabilistic"),
     ("Hierarchical Clustering", "Agglomerative"),
     ("DBSCAN", "Density-based"),
 ]
-for column, (name, approach) in zip(algo_cols, algorithms):
-    with column:
-        st.markdown(
-            f'<div class="surface-card"><div style="font-size:15px;font-weight:700;color:#F5F5F5;">'
-            f'{name}</div><div style="font-size:12px;color:#A7A7A7;margin-top:6px;">'
-            f'{approach}</div></div>',
-            unsafe_allow_html=True,
-        )
+algorithm_cards = "".join(
+    f'<article class="landing-algorithm-card"><div style="font-size:15px;font-weight:700;color:#F5F5F5;">'
+    f'{name}</div><div style="font-size:12px;color:#A7A7A7;margin-top:6px;">'
+    f'{approach}</div></article>'
+    for name, approach in algorithms
+)
+st.markdown(
+    f'<div class="landing-algorithm-grid">{algorithm_cards}</div>',
+    unsafe_allow_html=True,
+)
 
 st.markdown('<div class="section-title">Explore the dashboard</div>', unsafe_allow_html=True)
 st.markdown(
